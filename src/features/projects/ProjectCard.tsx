@@ -6,7 +6,7 @@ import { useUi } from '../../state/UiContext';
 import { Button, IconButton } from '../../components/Button';
 import { todayStr } from '../../utils/date';
 import { activityCounts, getProjectStats } from './projectStats';
-import { ActivityGrass, ProgressRing, ProjectBadges, StageStepper } from './ProjectVisuals';
+import { ActivityGrass, PaceBar, ProgressRing, ProjectBadges, StageStepper } from './ProjectVisuals';
 import { ProjectDetail } from './ProjectDetail';
 
 interface ProjectCardProps {
@@ -53,6 +53,12 @@ export function ProjectCard({ project, expanded, onToggle, onEdit, onFinish }: P
             <ProjectBadges project={project} stats={stats} />
           </div>
           {project.why && <p className="text-sm text-text-sub">“{project.why}”</p>}
+          {!isDone && stats.total > 0 && (
+            <p className="text-sm">
+              할 일 {stats.total}개 중 <strong>{stats.done}개</strong> 완료 ·{' '}
+              {stats.readyToFinish ? <strong className="text-done">결승선 도착!</strong> : <>결승선까지 <strong>{stats.total - stats.done}개</strong></>}
+            </p>
+          )}
           <StageStepper project={project} stats={stats} />
           {!isDone && (
             <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -81,7 +87,12 @@ export function ProjectCard({ project, expanded, onToggle, onEdit, onFinish }: P
               {stats.stalled && stats.nextTask && <span className="text-xs text-warn">딱 5분만 해 볼까요?</span>}
             </div>
           )}
-          <ActivityGrass counts={activityCounts(project)} color={project.color} />
+          <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
+            <ActivityGrass counts={activityCounts(project)} color={project.color} />
+            <div className="min-w-56 flex-1">
+              <PaceBar project={project} stats={stats} today={today} />
+            </div>
+          </div>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1">
           {!isDone && stats.readyToFinish && (

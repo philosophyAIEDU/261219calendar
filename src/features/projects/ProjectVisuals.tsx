@@ -1,6 +1,6 @@
 import { Check, Flag } from 'lucide-react';
 import type { DateStr, Project } from '../../types';
-import { addDaysStr, longLabel, todayStr } from '../../utils/date';
+import { addDaysStr, diffDays, longLabel, todayStr } from '../../utils/date';
 import { isStageDone, type ProjectStats } from './projectStats';
 import { startOfWeek } from 'date-fns';
 import { toDate, toDateStr } from '../../utils/date';
@@ -53,7 +53,11 @@ export function StageStepper({ project, stats, compact = false }: { project: Pro
         return (
           <li key={s.id} className="flex min-w-0 flex-1 flex-col items-center" aria-current={current ? 'step' : undefined}>
             <div className="flex w-full items-center">
-              <span className={`h-0.5 flex-1 ${i === 0 ? 'opacity-0' : done || current ? '' : 'opacity-40'}`} style={{ background: i === 0 ? 'transparent' : done || current ? project.color : 'var(--color-line)' }} aria-hidden />
+              <span
+                className="h-0.5 flex-1"
+                style={{ background: i === 0 ? 'transparent' : isStageDone(project.stages[i - 1]) ? project.color : 'var(--color-line)' }}
+                aria-hidden
+              />
               <span
                 className={`flex shrink-0 items-center justify-center rounded-full border-2 ${compact ? 'size-4' : 'size-6'} ${current ? 'ring-2 ring-offset-1 ring-offset-surface' : ''}`}
                 style={{
@@ -149,5 +153,32 @@ export function ProjectBadges({ project, stats }: { project: Project; stats: Pro
         </span>
       ))}
     </span>
+  );
+}
+
+/**
+ * 시간 대비 진행 막대: 시작일~목표일 중 지난 시간 비율과 일의 진행률을 나란히 보여 준다.
+ * 일이 시간보다 뒤처지면 경고색으로 표시해 "지금 속도로는 마감에 못 끝낸다"를 미리 알려 준다.
+ */
+export function PaceBar({ project, stats, today }: { project: Project; stats: ProjectStats; today: DateStr }) {
+  if (!project.targetDate || project.status === 'done') return null;
+  const total = Math.max(1, diffDays(project.targetDate, project.startDate));
+  const elapsed = Math.min(1, Math.max(0, diffDays(today, project.startDate) / total));
+  const behind = stats.ratio + 0.1 < elapsed;
+  const row = (label: string, value: number, color: string) => (
+    <div className="flex items-center gap-2 text-xs">
+      <span className="w-12 shrink-0 text-text-sub">{label}</span>
+      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line" aria-hidden>
+        <span className="block h-full rounded-full" style={{ width: `${Math.round(value * 100)}%`, background: color }} />
+      </span>
+      <span className="tabular w-9 text-right">{Math.round(value * 100)}%</span>
+    </div>
+  );
+  return (
+    <div className="max-w-md space-y-0.5" role="group" aria-label={`시간 ${Math.round(elapsed * 100)}% 지남, 일 ${Math.round(stats.ratio * 100)}% 완료${behind ? ', 속도가 뒤처짐' : ''}`}>
+      {row('지난 시간', elapsed, 'var(--color-text-sub)')}
+      {row('한 일', stats.ratio, behind ? 'var(--color-warn)' : project.color)}
+      {behind && <p className="text-xs font-medium text-warn">지금 속도로는 목표일을 넘길 수 있어요. 할 일을 더 잘게 나누거나 목표일을 다시 정해 보세요.</p>}
+    </div>
   );
 }

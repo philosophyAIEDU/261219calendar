@@ -141,8 +141,8 @@ export function ProjectsView() {
 function FinishStamp({ size = 40 }: { size?: number }) {
   return (
     <span
-      className="inline-flex shrink-0 -rotate-12 items-center justify-center rounded-full border-2 border-done text-[11px] font-extrabold text-done"
-      style={{ width: size, height: size }}
+      className="inline-flex shrink-0 -rotate-12 items-center justify-center rounded-full border-2 border-done font-extrabold text-done"
+      style={{ width: size, height: size, fontSize: Math.max(11, size / 3.6), borderWidth: size > 60 ? 4 : 2 }}
       aria-hidden
     >
       완주

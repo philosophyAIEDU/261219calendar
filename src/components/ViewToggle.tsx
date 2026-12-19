@@ -16,7 +16,7 @@ export function ViewToggle({ value, onChange }: { value: ViewMode; onChange: (v:
           aria-pressed={value === o.v}
           title={`${o.label} 보기 (${o.key})`}
           onClick={() => onChange(o.v)}
-          className={`min-h-10 rounded-[6px] px-3 text-sm font-medium ${value === o.v ? 'bg-accent text-on-accent' : 'text-text hover:bg-hover'}`}
+          className={`min-h-10 rounded-[6px] px-2.5 text-sm font-medium whitespace-nowrap sm:px-3 ${value === o.v ? 'bg-accent text-on-accent' : 'text-text hover:bg-hover'}`}
         >
           {o.label}
         </button>

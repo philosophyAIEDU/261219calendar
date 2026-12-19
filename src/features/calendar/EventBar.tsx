@@ -38,9 +38,9 @@ export function EventBar({ occ, category, isStart, isEnd, showTitle, onClick }: 
       {showTitle && (
         <span className="flex min-w-0 items-center gap-0.5 truncate px-1">
           {event.important && <Star size={11} className="shrink-0 text-star" fill="currentColor" aria-hidden />}
-          {event.repeat !== 'none' && <Repeat size={10} className="shrink-0 text-text-sub" aria-hidden />}
+          {event.repeat !== 'none' && <Repeat size={10} className="hidden shrink-0 text-text-sub sm:block" aria-hidden />}
           <span className="truncate">
-            {time}
+            {time && <span className="hidden sm:inline">{time}</span>}
             {event.title}
           </span>
         </span>

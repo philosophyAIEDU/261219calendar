@@ -58,9 +58,11 @@ export function Header({ theme }: { theme: ResolvedTheme }) {
             {theme === 'dark' ? <Sun size={20} aria-hidden /> : <Moon size={20} aria-hidden />}
           </IconButton>
           {ui.view !== 'projects' && (
-            <IconButton label="인쇄" onClick={() => window.print()} className="hidden sm:inline-flex">
-              <Printer size={20} aria-hidden />
-            </IconButton>
+            <span className="hidden sm:contents">
+              <IconButton label="인쇄" onClick={() => window.print()}>
+                <Printer size={20} aria-hidden />
+              </IconButton>
+            </span>
           )}
           <IconButton label="설정" onClick={() => ui.openDialog('settings')}>
             <Settings size={20} aria-hidden />

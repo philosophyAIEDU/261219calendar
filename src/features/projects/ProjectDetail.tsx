@@ -126,7 +126,7 @@ export function ProjectDetail({ project }: { project: Project }) {
         </form>
       </section>
 
-      <section aria-label="한 일">
+      <section aria-label="한 일 기록">
         <h3 className="mb-2 font-semibold">한 일 기록 <span className="text-sm font-normal text-text-sub">— 작은 진전도 남겨요</span></h3>
         <form
           className="mb-3 space-y-1"
@@ -138,7 +138,7 @@ export function ProjectDetail({ project }: { project: Project }) {
             toast('기록했어요. 한 걸음 더 나아갔어요!');
           }}
         >
-          <input aria-label="한 일" placeholder="예: 3장 초고 2쪽 씀 / 로그인 화면 완성" className={`${inputCls} w-full`} value={logText} maxLength={120} onChange={(e) => setLogText(e.target.value)} />
+          <input aria-label="오늘 한 일" placeholder="예: 3장 초고 2쪽 씀 / 로그인 화면 완성" className={`${inputCls} w-full`} value={logText} maxLength={120} onChange={(e) => setLogText(e.target.value)} />
           <div className="flex gap-1">
             <input type="date" aria-label="한 날짜" className={`${inputCls} flex-1`} value={logDate} max={today} onChange={(e) => setLogDate(e.target.value)} />
             <button type="submit" className="min-h-11 rounded-[var(--radius-cell)] bg-accent px-4 font-medium text-on-accent">기록</button>

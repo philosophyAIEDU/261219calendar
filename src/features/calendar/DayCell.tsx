@@ -58,7 +58,7 @@ export function DayCell(props: DayCellProps) {
         off.length ? 'bg-holiday-bg/60' : 'bg-surface'
       } ${isToday ? 'z-[1] outline-2 -outline-offset-2 outline-accent' : ''} ${props.isLastOfWeek ? 'border-r-0' : ''}`}
     >
-      <div className={`flex min-w-0 items-start gap-1 px-1 pt-1 ${!inMonth ? 'opacity-40' : isPast ? 'opacity-60' : ''}`}>
+      <div className={`flex min-w-0 flex-wrap items-start gap-x-1 px-1 pt-1 ${!inMonth ? 'opacity-40' : isPast ? 'opacity-60' : ''}`}>
         <span
           className={`tabular inline-flex size-6 shrink-0 items-center justify-center rounded-full text-sm ${
             isToday ? 'bg-accent font-bold text-on-accent' : `font-semibold ${numColor}`
@@ -66,19 +66,7 @@ export function DayCell(props: DayCellProps) {
         >
           {day}
         </span>
-        <div className="min-w-0 flex-1 pt-0.5 leading-tight">
-          {off.map((h) => (
-            <span key={h.name} className="block truncate text-[11px] font-medium text-holiday sm:text-xs" title={h.name}>
-              {h.name}
-            </span>
-          ))}
-          {anniv.map((h) => (
-            <span key={h.name} className="block truncate text-[11px] text-text-sub" title={h.name}>
-              {h.name}
-            </span>
-          ))}
-        </div>
-        <span className="flex shrink-0 items-center gap-0.5 pt-0.5">
+        <span className="ml-auto flex shrink-0 items-center gap-0.5 pt-0.5 sm:order-last">
           {marks && (marks.todos.length > 0 || marks.projectTasksDue.length > 0) && (
             <CheckSquare size={13} className="text-text-sub" aria-hidden>
               <title>마감 할 일</title>
@@ -90,6 +78,20 @@ export function DayCell(props: DayCellProps) {
             </Flag>
           ))}
         </span>
+        {/* 휴대폰에서는 이름을 날짜 아래 줄로 내리고 약칭을 쓴다 */}
+        <div className="order-last w-full min-w-0 leading-tight sm:order-none sm:w-auto sm:flex-1 sm:pt-0.5">
+          {off.map((h) => (
+            <span key={h.name} className="block truncate text-[10px] font-medium text-holiday sm:text-xs" title={h.name}>
+              <span className="sm:hidden">{h.shortName}</span>
+              <span className="hidden sm:inline">{h.name}</span>
+            </span>
+          ))}
+          {anniv.map((h) => (
+            <span key={h.name} className="hidden truncate text-[11px] text-text-sub sm:block" title={h.name}>
+              {h.name}
+            </span>
+          ))}
+        </div>
       </div>
       <div className={`mt-0.5 flex flex-col gap-[2px] ${!inMonth ? 'opacity-50' : isPast ? 'opacity-60' : ''}`}>
         {Array.from({ length: MAX_LANES }, (_, lane) => {
