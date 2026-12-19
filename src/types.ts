@@ -1,0 +1,155 @@
+export type DateStr = string; // 'YYYY-MM-DD'
+export type MonthKey = string; // 'YYYY-MM'
+
+export interface Category {
+  id: string;
+  name: string;
+  color: string;
+}
+
+export type RepeatRule = 'none' | 'weekly' | 'monthly' | 'yearly';
+
+export interface PlannerEvent {
+  id: string;
+  title: string;
+  startDate: DateStr;
+  endDate: DateStr;
+  allDay: boolean;
+  startTime?: string; // 'HH:mm'
+  endTime?: string;
+  categoryId: string;
+  location?: string;
+  memo?: string;
+  important: boolean;
+  showDday: boolean;
+  repeat: RepeatRule;
+  repeatUntil?: DateStr;
+  exceptions?: DateStr[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** 화면에 표시하기 위해 반복 규칙을 펼친 일정 1회분 */
+export interface EventOccurrence {
+  event: PlannerEvent;
+  /** 이번 회차의 시작·종료일 */
+  start: DateStr;
+  end: DateStr;
+  /** 반복 일정에서 이 회차를 가리키는 원래 기준 날짜(예외 처리용) */
+  occurrenceDate: DateStr;
+}
+
+export interface Goal {
+  id: string;
+  text: string;
+  done: boolean;
+  note?: string;
+}
+
+export type Priority = 'high' | 'normal' | 'low';
+
+export interface Todo {
+  id: string;
+  text: string;
+  done: boolean;
+  dueDate?: DateStr;
+  priority: Priority;
+  order: number;
+  carriedTo?: MonthKey;
+}
+
+export interface MonthNote {
+  goals: Goal[];
+  todos: Todo[];
+  resolution: string;
+  lifemapMemo: string;
+  reviewGood?: string;
+  reviewBad?: string;
+}
+
+export interface YearNote {
+  oneWord: string;
+  goal: string;
+  actionPlan: string[];
+}
+
+export type HolidayType = 'holiday' | 'substitute' | 'temporary' | 'anniversary';
+
+export interface Holiday {
+  date: DateStr;
+  name: string;
+  shortName: string;
+  type: HolidayType;
+  isOff: boolean;
+  source: 'official' | 'computed' | 'user';
+}
+
+export type ThemePref = 'system' | 'light' | 'dark';
+export type ViewMode = 'month' | 'year' | 'projects';
+
+export interface PlannerSettings {
+  weekStartsOn: 0 | 1;
+  lastView: ViewMode;
+  lastDate: DateStr;
+  hiddenCategoryIds: string[];
+  collapsedSections: string[];
+  lastBackupAt?: string;
+  theme: ThemePref;
+  showAnniversaries: boolean;
+  fontSize: 'small' | 'normal' | 'large';
+  backupReminderDismissedAt?: string;
+}
+
+export interface PlannerData {
+  schemaVersion: 1;
+  events: PlannerEvent[];
+  categories: Category[];
+  customHolidays: Holiday[];
+  monthNotes: Record<MonthKey, MonthNote>;
+  yearNotes: Record<string, YearNote>;
+  projects: Project[];
+  settings: PlannerSettings;
+}
+
+/* ───── 프로젝트(책 쓰기·앱 개발 같은 장기 작업) ─────
+ * 단계(stage) → 할 일(task) 구조. 할 일을 체크하면 doneAt이 기록되어 "한 일"이 된다.
+ * 할 일로 잡기 애매한 작업은 WorkLog(작업 기록)로 남긴다. */
+export interface ProjectTask {
+  id: string;
+  text: string;
+  done: boolean;
+  doneAt?: DateStr;
+  dueDate?: DateStr;
+}
+
+export interface ProjectStage {
+  id: string;
+  title: string;
+  /** 할 일이 없는 단계는 이 값으로 완료 여부를 정한다 */
+  done: boolean;
+  tasks: ProjectTask[];
+}
+
+export interface WorkLog {
+  id: string;
+  date: DateStr;
+  text: string;
+}
+
+export type ProjectStatus = 'active' | 'paused' | 'done';
+
+export interface Project {
+  id: string;
+  name: string;
+  color: string;
+  /** 이 일을 끝내면 무엇이 좋은지 — 끝맺음 동기 */
+  why?: string;
+  startDate: DateStr;
+  targetDate?: DateStr;
+  status: ProjectStatus;
+  stages: ProjectStage[];
+  logs: WorkLog[];
+  doneAt?: DateStr;
+  createdAt: string;
+  updatedAt: string;
+}
