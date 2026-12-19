@@ -53,6 +53,9 @@ export interface Todo {
   text: string;
   done: boolean;
   dueDate?: DateStr;
+  /** 'HH:mm' — 날짜(dueDate)가 있을 때만 의미가 있다 */
+  startTime?: string;
+  endTime?: string;
   priority: Priority;
   order: number;
   carriedTo?: MonthKey;
@@ -120,6 +123,8 @@ export interface ProjectTask {
   done: boolean;
   doneAt?: DateStr;
   dueDate?: DateStr;
+  startTime?: string; // 'HH:mm'
+  endTime?: string;
 }
 
 export interface ProjectStage {

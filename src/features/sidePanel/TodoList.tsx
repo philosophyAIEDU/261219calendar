@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, CornerDownRight, GripVertical, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Clock, CornerDownRight, GripVertical, Plus, Trash2 } from 'lucide-react';
 import type { MonthKey, Priority, Todo } from '../../types';
 import { usePlanner } from '../../state/PlannerContext';
 import { useUi } from '../../state/UiContext';
@@ -7,7 +7,8 @@ import { useMonthNote } from './useMonthNote';
 import { Section } from './Section';
 import { Button, IconButton } from '../../components/Button';
 import { newId } from '../../utils/id';
-import { shortLabel } from '../../utils/date';
+import { formatTimeRange, shortLabel, timeRangeError } from '../../utils/date';
+import { ScheduleEditor, ScheduleFields, type Schedule } from '../../components/ScheduleEditor';
 
 const PRIORITY_LABEL: Record<Priority, string> = { high: '높음', normal: '보통', low: '낮음' };
 const PRIORITY_STYLE: Record<Priority, string> = {
@@ -25,17 +26,31 @@ export function TodoList({ month }: { month: MonthKey }) {
   const hideDone = data.settings.collapsedSections.includes(HIDE_DONE_KEY);
   const visible = hideDone ? todos.filter((t) => !t.done) : todos;
   const [text, setText] = useState('');
-  const [due, setDue] = useState('');
+  const [schedule, setSchedule] = useState<Schedule>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [priority, setPriority] = useState<Priority>('normal');
   const [dragId, setDragId] = useState<string | null>(null);
   const carryable = todos.filter((t) => !t.done && !t.carriedTo).length;
 
   const add = () => {
     if (!text.trim()) return;
-    const todo: Todo = { id: newId('todo'), text: text.trim(), done: false, priority, order: todos.length, dueDate: due || undefined };
+    const err = timeRangeError(schedule.startTime, schedule.endTime);
+    if (err) return setFormError(err);
+    const todo: Todo = {
+      id: newId('todo'),
+      text: text.trim(),
+      done: false,
+      priority,
+      order: todos.length,
+      dueDate: schedule.date,
+      startTime: schedule.date ? schedule.startTime : undefined,
+      endTime: schedule.date ? schedule.endTime : undefined,
+    };
     dispatch({ type: 'ADD_TODO', month, todo });
     setText('');
-    setDue('');
+    setSchedule({});
+    setFormError(null);
     setPriority('normal');
   };
 
@@ -56,7 +71,7 @@ export function TodoList({ month }: { month: MonthKey }) {
               if (dragId && dragId !== t.id) dispatch({ type: 'REORDER_TODO', month, fromId: dragId, toId: t.id });
               setDragId(null);
             }}
-            className={`flex items-center gap-1 rounded-[var(--radius-cell)] ${dragId === t.id ? 'opacity-50' : ''} hover:bg-hover`}
+            className={`flex flex-wrap items-center gap-1 rounded-[var(--radius-cell)] ${dragId === t.id ? 'opacity-50' : ''} hover:bg-hover`}
           >
             <GripVertical size={16} className="shrink-0 cursor-grab text-text-sub" aria-hidden />
             <input
@@ -70,7 +85,12 @@ export function TodoList({ month }: { month: MonthKey }) {
               <span className={`block break-words ${t.done ? 'text-text-sub line-through' : ''}`}>{t.text}</span>
               <span className="flex flex-wrap items-center gap-1 text-xs">
                 <span className={`rounded px-1 ${PRIORITY_STYLE[t.priority]}`}>{PRIORITY_LABEL[t.priority]}</span>
-                {t.dueDate && <span className="tabular text-text-sub">~{shortLabel(t.dueDate)}</span>}
+                {t.dueDate && (
+                  <span className="tabular text-text-sub">
+                    {shortLabel(t.dueDate)}
+                    {(t.startTime || t.endTime) && <strong className="ml-1 font-semibold text-text">{formatTimeRange(t.startTime, t.endTime)}</strong>}
+                  </span>
+                )}
                 {t.carriedTo && (
                   <span className="inline-flex items-center text-text-sub">
                     <CornerDownRight size={12} aria-hidden />→ 넘김
@@ -79,6 +99,14 @@ export function TodoList({ month }: { month: MonthKey }) {
               </span>
             </div>
             <div className="flex shrink-0">
+              <IconButton
+                label={`${t.text} 날짜·시간 정하기`}
+                active={editingId === t.id}
+                className="size-9"
+                onClick={() => setEditingId(editingId === t.id ? null : t.id)}
+              >
+                <Clock size={15} aria-hidden />
+              </IconButton>
               <IconButton label={`${t.text} 위로`} disabled={i === 0} onClick={() => dispatch({ type: 'MOVE_TODO', month, id: t.id, direction: -1 })} className="size-9 disabled:opacity-30">
                 <ArrowUp size={15} aria-hidden />
               </IconButton>
@@ -96,6 +124,19 @@ export function TodoList({ month }: { month: MonthKey }) {
                 <Trash2 size={15} className="text-text-sub" aria-hidden />
               </IconButton>
             </div>
+            {editingId === t.id && (
+                <div className="w-full pb-1 pl-6">
+                <ScheduleEditor
+                  label={t.text}
+                  initial={{ date: t.dueDate, startTime: t.startTime, endTime: t.endTime }}
+                  onCancel={() => setEditingId(null)}
+                  onSave={(v) => {
+                    dispatch({ type: 'UPDATE_TODO', month, id: t.id, patch: { dueDate: v.date, startTime: v.startTime, endTime: v.endTime } });
+                    setEditingId(null);
+                  }}
+                />
+              </div>
+            )}
           </li>
         ))}
       </ul>
@@ -119,9 +160,11 @@ export function TodoList({ month }: { month: MonthKey }) {
             <Plus size={18} aria-hidden />
           </IconButton>
         </div>
-        <div className="flex gap-1">
-          <input type="date" aria-label="마감일 (선택)" className="min-h-11 min-w-0 flex-1 rounded-[var(--radius-cell)] border border-line bg-surface px-2 text-sm" value={due} onChange={(e) => setDue(e.target.value)} />
-          <select aria-label="우선순위" className="min-h-11 rounded-[var(--radius-cell)] border border-line bg-surface px-2 text-sm" value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>
+        <ScheduleFields value={schedule} label="새 할 일" onChange={(v) => { setSchedule(v); setFormError(null); }} />
+        {formError && <p role="alert" className="text-xs text-holiday">{formError}</p>}
+        <div className="flex items-center gap-1">
+          <label htmlFor="todo-priority" className="text-xs text-text-sub">우선순위</label>
+          <select id="todo-priority" aria-label="우선순위" className="min-h-11 rounded-[var(--radius-cell)] border border-line bg-surface px-2 text-sm" value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>
             <option value="high">높음</option>
             <option value="normal">보통</option>
             <option value="low">낮음</option>

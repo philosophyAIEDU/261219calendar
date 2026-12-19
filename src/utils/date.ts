@@ -71,5 +71,18 @@ export const shortLabel = (s: DateStr): string => formatKo(s, 'M/d(EEEEE)');
 /** '2027년 1월 5일 화요일' */
 export const longLabel = (s: DateStr): string => formatKo(s, 'yyyy년 M월 d일 EEEE');
 
+/** 할 일 시간 표시: '10:00~11:30', 시작만 있으면 '10:00~' */
+export function formatTimeRange(start?: string, end?: string): string {
+  if (!start && !end) return '';
+  if (start && end) return `${start}~${end}`;
+  return start ? `${start}~` : `~${end}`;
+}
+
+/** 시간 범위 검사. 둘 다 있을 때 끝이 시작보다 앞서거나 같으면 오류 문구. */
+export function timeRangeError(start?: string, end?: string): string | null {
+  if (start && end && end <= start) return '끝나는 시간은 시작 시간보다 뒤여야 해요.';
+  return null;
+}
+
 export const minDate = (a: DateStr, b: DateStr): DateStr => (a < b ? a : b);
 export const maxDate = (a: DateStr, b: DateStr): DateStr => (a > b ? a : b);

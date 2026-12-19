@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { CheckSquare, Flag, Plus, Square, Star } from 'lucide-react';
+import { Flag, Plus, Star } from 'lucide-react';
 import type { DateStr } from '../../types';
 import { Modal } from '../../components/Modal';
 import { Button } from '../../components/Button';
@@ -7,6 +7,7 @@ import { useUi } from '../../state/UiContext';
 import { useEventRange, useCategoryMap } from '../events/useEvents';
 import { useHolidayMap } from '../holidays/useHolidays';
 import { useDayMarks } from './useDayMarks';
+import { DayTaskList } from './DayTaskList';
 import { longLabel } from '../../utils/date';
 
 /** 하루의 모든 것: 공휴일 이름, 일정, 마감 할 일, 프로젝트 마감·작업. 여기서 바로 일정 추가 가능. */
@@ -75,23 +76,8 @@ export function DayPopover({ date }: { date: DateStr }) {
       )}
       {marks && (marks.todos.length > 0 || marks.projectTasksDue.length > 0) && (
         <section className="mt-4">
-          <h3 className="mb-1 text-sm font-semibold text-text-sub">마감인 할 일</h3>
-          <ul className="space-y-1">
-            {marks.todos.map((t) => (
-              <li key={t.id} className="flex items-center gap-2">
-                {t.done ? <CheckSquare size={16} className="text-done" aria-label="완료" /> : <Square size={16} aria-label="미완료" />}
-                <span className={t.done ? 'text-text-sub line-through' : ''}>{t.text}</span>
-              </li>
-            ))}
-            {marks.projectTasksDue.map((t, i) => (
-              <li key={i} className="flex items-center gap-2">
-                {t.done ? <CheckSquare size={16} className="text-done" aria-label="완료" /> : <Square size={16} aria-label="미완료" />}
-                <span className={t.done ? 'text-text-sub line-through' : ''}>
-                  {t.text} <span className="text-sm text-text-sub">· {t.project.name}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+          <h3 className="mb-1 text-sm font-semibold text-text-sub">할 일</h3>
+          <DayTaskList marks={marks} />
         </section>
       )}
       {marks && (marks.deadlines.length > 0 || marks.activity.length > 0) && (

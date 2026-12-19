@@ -4,6 +4,8 @@ import { useHolidayMap } from '../holidays/useHolidays';
 import { useUi } from '../../state/UiContext';
 import { addDaysStr, formatKo, shortLabel, todayStr } from '../../utils/date';
 import { Section } from './Section';
+import { useDayMarks } from '../calendar/useDayMarks';
+import { DayTaskList } from '../calendar/DayTaskList';
 import { useMemo } from 'react';
 
 /** 오늘 일정 + 앞으로 7일 요약(시간순) */
@@ -15,6 +17,7 @@ export function TodaySummary() {
   const { openEditEvent } = useUi();
   const years = useMemo(() => [...new Set([Number(today.slice(0, 4)), Number(end.slice(0, 4))])], [today, end]);
   const holidays = useHolidayMap(years).get(today)?.filter((h) => h.isOff) ?? [];
+  const marks = useDayMarks().get(today);
   const todays = occurrences.filter((o) => o.start <= today && o.end >= today);
   const upcoming = occurrences.filter((o) => o.start > today);
 
@@ -37,6 +40,8 @@ export function TodaySummary() {
           ))}
         </ul>
       )}
+      <h3 className="mt-3 mb-1 text-sm font-semibold text-text-sub">오늘 할 일</h3>
+      <DayTaskList marks={marks} emptyText="오늘로 정한 할 일이 없어요." />
       <h3 className="mt-3 mb-1 text-sm font-semibold text-text-sub">다가오는 7일</h3>
       {upcoming.length === 0 ? (
         <p className="text-sm text-text-sub">예정된 일정이 없어요.</p>

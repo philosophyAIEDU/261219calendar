@@ -86,6 +86,12 @@ describe('validate / backup', () => {
     expect(parseBackup(JSON.stringify(bad)).ok).toBe(false);
   });
 
+  it('할 일 시간 형식 검사', () => {
+    const withTodo = (t: Record<string, unknown>) => JSON.stringify({ ...createEmptyData(), monthNotes: { '2027-01': { goals: [], resolution: '', lifemapMemo: '', todos: [{ id: 'a', text: 'a', done: false, priority: 'normal', order: 0, ...t }] } } });
+    expect(parseBackup(withTodo({ dueDate: '2027-01-02', startTime: '09:00', endTime: '10:30' })).ok).toBe(true);
+    expect(parseBackup(withTodo({ startTime: '25:00' })).ok).toBe(false);
+  });
+
   it('올바른 백업은 통과', () => {
     expect(parseBackup(JSON.stringify(createEmptyData())).ok).toBe(true);
   });

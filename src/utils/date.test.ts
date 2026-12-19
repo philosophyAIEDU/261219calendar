@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addMonthsStr, buildMonthGrid, daysInMonth, isValidDateStr, nextMonthKey, toDate, toDateStr } from './date';
+import { formatTimeRange, timeRangeError, addMonthsStr, buildMonthGrid, daysInMonth, isValidDateStr, nextMonthKey, toDate, toDateStr } from './date';
 
 describe('date utils', () => {
   it('월간 6주 그리드 — 일요일 시작', () => {
@@ -34,5 +34,15 @@ describe('date utils', () => {
     expect(addMonthsStr('2027-01-31', 1)).toBe('2027-02-28');
     expect(addMonthsStr('2028-01-31', 1)).toBe('2028-02-29');
     expect(nextMonthKey('2027-12')).toBe('2028-01');
+  });
+
+  it('시간 범위 표시·검사', () => {
+    expect(formatTimeRange('10:00', '11:30')).toBe('10:00~11:30');
+    expect(formatTimeRange('10:00')).toBe('10:00~');
+    expect(formatTimeRange()).toBe('');
+    expect(timeRangeError('10:00', '09:00')).not.toBeNull();
+    expect(timeRangeError('10:00', '10:00')).not.toBeNull();
+    expect(timeRangeError('10:00', '10:30')).toBeNull();
+    expect(timeRangeError('10:00')).toBeNull();
   });
 });

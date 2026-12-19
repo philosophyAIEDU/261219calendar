@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, Calendar, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Clock, Plus, Trash2 } from 'lucide-react';
+import { ScheduleEditor, ScheduleFields, type Schedule } from '../../components/ScheduleEditor';
 import type { DateStr, Project } from '../../types';
 import { usePlanner } from '../../state/PlannerContext';
 import { useUi } from '../../state/UiContext';
 import { IconButton } from '../../components/Button';
 import { newId } from '../../utils/id';
-import { formatKo, shortLabel, todayStr } from '../../utils/date';
+import { formatKo, formatTimeRange, shortLabel, timeRangeError, todayStr } from '../../utils/date';
 import { isStageDone } from './projectStats';
 
 const inputCls = 'min-h-11 min-w-0 rounded-[var(--radius-cell)] border border-line bg-surface px-2';
@@ -19,6 +20,7 @@ export function ProjectDetail({ project }: { project: Project }) {
   const [newStage, setNewStage] = useState('');
   const [logText, setLogText] = useState('');
   const [logDate, setLogDate] = useState(today);
+  const [editingTask, setEditingTask] = useState<string | null>(null);
 
   // "한 일" = 완료한 할 일(완료일 기준) + 직접 남긴 작업 기록, 최근 날짜부터
   const doneTimeline = useMemo(() => {
@@ -73,7 +75,7 @@ export function ProjectDetail({ project }: { project: Project }) {
               </div>
               <ul className="mt-1 space-y-0.5">
                 {s.tasks.map((t) => (
-                  <li key={t.id} className="flex items-center gap-2 rounded hover:bg-hover">
+                  <li key={t.id} className="flex flex-wrap items-center gap-x-2 rounded hover:bg-hover">
                     <input
                       type="checkbox"
                       className="size-5 shrink-0"
@@ -91,24 +93,43 @@ export function ProjectDetail({ project }: { project: Project }) {
                     {t.done && t.doneAt ? (
                       <span className="tabular shrink-0 text-xs text-done">✓ {shortLabel(t.doneAt)}</span>
                     ) : (
-                      <label className="flex shrink-0 items-center gap-1 text-xs text-text-sub">
-                        <Calendar size={13} aria-hidden />
-                        <span className="sr-only">{t.text} 마감일</span>
-                        <input
-                          type="date"
-                          className="min-h-9 w-[8.5rem] rounded border border-line bg-surface px-1 text-xs"
-                          value={t.dueDate ?? ''}
-                          onChange={(e) => dispatch({ type: 'UPDATE_TASK', projectId: pid, stageId: s.id, taskId: t.id, patch: { dueDate: e.target.value || undefined } })}
-                        />
-                      </label>
+                      t.dueDate && (
+                        <span className="tabular shrink-0 text-xs text-text-sub">
+                          {shortLabel(t.dueDate)}
+                          {(t.startTime || t.endTime) && <strong className="ml-1 font-semibold text-text">{formatTimeRange(t.startTime, t.endTime)}</strong>}
+                        </span>
+                      )
+                    )}
+                    {!t.done && (
+                      <IconButton
+                        label={`${t.text} 날짜·시간 정하기`}
+                        className="size-9"
+                        active={editingTask === t.id}
+                        onClick={() => setEditingTask(editingTask === t.id ? null : t.id)}
+                      >
+                        <Clock size={14} aria-hidden />
+                      </IconButton>
                     )}
                     <IconButton label={`${t.text} 삭제`} className="size-9" onClick={() => dispatch({ type: 'DELETE_TASK', projectId: pid, stageId: s.id, taskId: t.id })}>
                       <Trash2 size={14} className="text-text-sub" aria-hidden />
                     </IconButton>
+                    {editingTask === t.id && !t.done && (
+                      <div className="w-full pb-2 pl-7">
+                        <ScheduleEditor
+                          label={t.text}
+                          initial={{ date: t.dueDate, startTime: t.startTime, endTime: t.endTime }}
+                          onCancel={() => setEditingTask(null)}
+                          onSave={(v) => {
+                            dispatch({ type: 'UPDATE_TASK', projectId: pid, stageId: s.id, taskId: t.id, patch: { dueDate: v.date, startTime: v.startTime, endTime: v.endTime } });
+                            setEditingTask(null);
+                          }}
+                        />
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>
-              <AddTaskForm onAdd={(text) => dispatch({ type: 'ADD_TASK', projectId: pid, stageId: s.id, task: { id: newId('tsk'), text, done: false } })} stageTitle={s.title} />
+              <AddTaskForm onAdd={(text, sch) => dispatch({ type: 'ADD_TASK', projectId: pid, stageId: s.id, task: { id: newId('tsk'), text, done: false, dueDate: sch.date, startTime: sch.startTime, endTime: sch.endTime } })} stageTitle={s.title} />
             </li>
           ))}
         </ol>
@@ -177,19 +198,33 @@ export function ProjectDetail({ project }: { project: Project }) {
   );
 }
 
-function AddTaskForm({ onAdd, stageTitle }: { onAdd: (text: string) => void; stageTitle: string }) {
+function AddTaskForm({ onAdd, stageTitle }: { onAdd: (text: string, schedule: Schedule) => void; stageTitle: string }) {
   const [text, setText] = useState('');
+  const [open, setOpen] = useState(false);
+  const [schedule, setSchedule] = useState<Schedule>({});
+  const [error, setError] = useState<string | null>(null);
   return (
     <form
-      className="mt-1 flex gap-1"
+      className="mt-1 space-y-1"
       onSubmit={(e) => {
         e.preventDefault();
         if (!text.trim()) return;
-        onAdd(text.trim());
+        const err = timeRangeError(schedule.startTime, schedule.endTime);
+        if (err) return setError(err);
+        onAdd(text.trim(), schedule.date ? schedule : {});
         setText('');
+        setSchedule({});
+        setError(null);
       }}
     >
-      <input aria-label={`${stageTitle}에 할 일 추가`} placeholder="+ 할 일 추가" className={`${inputCls} flex-1 border-dashed text-sm`} value={text} maxLength={100} onChange={(e) => setText(e.target.value)} />
+      <div className="flex gap-1">
+        <input aria-label={`${stageTitle}에 할 일 추가`} placeholder="+ 할 일 추가 (Enter)" className={`${inputCls} flex-1 border-dashed text-sm`} value={text} maxLength={100} onChange={(e) => setText(e.target.value)} />
+        <IconButton label={`${stageTitle} 새 할 일 날짜·시간 정하기`} active={open} onClick={() => setOpen(!open)}>
+          <Clock size={16} aria-hidden />
+        </IconButton>
+      </div>
+      {open && <ScheduleFields value={schedule} label={`${stageTitle} 새 할 일`} onChange={(v) => { setSchedule(v); setError(null); }} />}
+      {error && <p role="alert" className="text-xs text-holiday">{error}</p>}
     </form>
   );
 }

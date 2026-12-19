@@ -3,7 +3,7 @@ import { CheckSquare, Flag } from 'lucide-react';
 import type { Category, DateStr, EventOccurrence, Holiday } from '../../types';
 import { EventBar } from './EventBar';
 import type { DayMarks } from './useDayMarks';
-import { longLabel, dayOfWeek } from '../../utils/date';
+import { formatTimeRange, longLabel, dayOfWeek } from '../../utils/date';
 
 export const MAX_LANES = 3;
 
@@ -37,11 +37,20 @@ export function DayCell(props: DayCellProps) {
   const hiddenCount = total - shown;
   const day = Number(date.slice(8));
 
+  // 마감 할 일: 칸에는 체크 아이콘과 개수만, 시간은 툴팁·스크린리더로 알려 준다.
+  const tasks = [
+    ...(marks?.todos.map((t) => ({ text: t.todo.text, start: t.todo.startTime, end: t.todo.endTime })) ?? []),
+    ...(marks?.projectTasksDue.map((t) => ({ text: t.task.text, start: t.task.startTime, end: t.task.endTime })) ?? []),
+  ];
+  const taskCount = tasks.length;
+  const taskTitle = tasks.map((t) => `${formatTimeRange(t.start, t.end) || '시간 미정'} ${t.text}`).join('\n');
+
   const labelParts = [longLabel(date)];
   if (isToday) labelParts.push('오늘');
   off.forEach((h) => labelParts.push(h.name));
   anniv.forEach((h) => labelParts.push(h.name));
   labelParts.push(total ? `일정 ${total}개` : '일정 없음');
+  if (taskCount) labelParts.push(`할 일 ${taskCount}개`);
   if (marks?.deadlines.length) labelParts.push(`프로젝트 마감 ${marks.deadlines.map((p) => p.name).join(', ')}`);
   if (marks?.activity.length) labelParts.push('프로젝트 작업한 날');
 
@@ -67,10 +76,11 @@ export function DayCell(props: DayCellProps) {
           {day}
         </span>
         <span className="ml-auto flex shrink-0 items-center gap-0.5 pt-0.5 sm:order-last">
-          {marks && (marks.todos.length > 0 || marks.projectTasksDue.length > 0) && (
-            <CheckSquare size={13} className="text-text-sub" aria-hidden>
-              <title>마감 할 일</title>
-            </CheckSquare>
+          {taskCount > 0 && (
+            <span className="flex items-center gap-px text-[11px] text-text-sub" title={taskTitle}>
+              <CheckSquare size={13} aria-hidden />
+              {taskCount > 1 && <span className="tabular">{taskCount}</span>}
+            </span>
           )}
           {marks?.deadlines.map((p) => (
             <Flag key={p.id} size={14} style={{ color: p.color }} fill="currentColor" aria-hidden>

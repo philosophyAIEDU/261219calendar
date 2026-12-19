@@ -174,6 +174,8 @@ export function plannerReducer(state: PlannerData, action: PlannerAction): Plann
             text: t.text,
             done: false,
             dueDate: t.dueDate,
+            startTime: t.startTime,
+            endTime: t.endTime,
             priority: t.priority,
             order: n.todos.length + i,
           })),

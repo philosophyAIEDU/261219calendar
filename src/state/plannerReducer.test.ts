@@ -60,6 +60,12 @@ describe('plannerReducer — 할 일', () => {
     expect(s.monthNotes['2027-02'].todos).toHaveLength(2);
   });
 
+  it('넘길 때 날짜·시간도 함께 복사', () => {
+    let s = plannerReducer(createEmptyData(), { type: 'ADD_TODO', month: '2027-03', todo: { id: 'x', text: 'x', done: false, priority: 'normal', order: 0, dueDate: '2027-03-30', startTime: '09:00', endTime: '10:00' } });
+    s = plannerReducer(s, { type: 'CARRY_OVER_TODOS', month: '2027-03', makeId });
+    expect(s.monthNotes['2027-04'].todos[0]).toMatchObject({ dueDate: '2027-03-30', startTime: '09:00', endTime: '10:00' });
+  });
+
   it('12월 → 다음 해 1월', () => {
     let s = plannerReducer(createEmptyData(), { type: 'ADD_TODO', month: '2027-12', todo: { id: 'x', text: 'x', done: false, priority: 'high', order: 0 } });
     s = plannerReducer(s, { type: 'CARRY_OVER_TODOS', month: '2027-12', makeId });

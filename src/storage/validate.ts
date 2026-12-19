@@ -24,6 +24,7 @@ const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !
 const isStr = (v: unknown): v is string => typeof v === 'string';
 const isBool = (v: unknown): v is boolean => typeof v === 'boolean';
 const optStr = (v: unknown) => v === undefined || isStr(v);
+const optTime = (v: unknown) => v === undefined || isValidTimeStr(v);
 const isArrOf = <T>(v: unknown, guard: (x: unknown) => x is T): v is T[] => Array.isArray(v) && v.every(guard);
 const isMonthKey = (k: string) => /^\d{4}-(0[1-9]|1[0-2])$/.test(k);
 
@@ -64,6 +65,8 @@ const isTodo = (v: unknown): v is Todo =>
   isStr(v.text) &&
   isBool(v.done) &&
   (v.dueDate === undefined || isValidDateStr(v.dueDate)) &&
+  optTime(v.startTime) &&
+  optTime(v.endTime) &&
   (v.priority === 'high' || v.priority === 'normal' || v.priority === 'low') &&
   typeof v.order === 'number' &&
   (v.carriedTo === undefined || (isStr(v.carriedTo) && isMonthKey(v.carriedTo)));
@@ -108,7 +111,9 @@ const isProjectTask = (v: unknown): v is ProjectTask =>
   isStr(v.text) &&
   isBool(v.done) &&
   (v.doneAt === undefined || isValidDateStr(v.doneAt)) &&
-  (v.dueDate === undefined || isValidDateStr(v.dueDate));
+  (v.dueDate === undefined || isValidDateStr(v.dueDate)) &&
+  optTime(v.startTime) &&
+  optTime(v.endTime);
 
 const isProjectStage = (v: unknown): v is ProjectStage =>
   isObj(v) && isStr(v.id) && isStr(v.title) && isBool(v.done) && isArrOf(v.tasks, isProjectTask);
