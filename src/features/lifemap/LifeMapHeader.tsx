@@ -1,4 +1,5 @@
-import { Compass } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { ChevronDown, Compass } from 'lucide-react';
 import type { YearNote } from '../../types';
 import { emptyYearNote } from '../../storage/defaults';
 
@@ -6,21 +7,64 @@ interface LifeMapHeaderProps {
   year: number;
   note?: YearNote;
   onChange: (patch: Partial<YearNote>) => void;
+  /** 접혀 있으면 한 줄 요약만 보여 주고 표에 자리를 내준다. 인쇄할 때는 항상 펼친다. */
+  open?: boolean;
+  onToggle?: () => void;
+  /** 머리 줄 오른쪽에 붙일 조작(칸 보기 전환 등) */
+  extra?: ReactNode;
 }
 
 const lineInput =
   'w-full min-h-11 border-0 border-b border-text-sub/50 bg-transparent px-1 text-base text-text placeholder:text-text-sub/70 focus:border-accent focus:outline-none';
 
 /** 연력 머리 영역: 칸을 누르면 바로 편집되고, 입력하는 즉시 저장된다(밑줄 입력란). */
-export function LifeMapHeader({ year, note, onChange }: LifeMapHeaderProps) {
+export function LifeMapHeader({ year, note, onChange, open = true, onToggle, extra }: LifeMapHeaderProps) {
   const n = note ?? emptyYearNote();
   const plan = [...n.actionPlan, '', '', '', '', ''].slice(0, 5);
+  const planCount = plan.filter((l) => l.trim()).length;
   return (
-    <header className="grid gap-6 rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-[var(--shadow-card)] md:grid-cols-[auto_1fr_1fr] print:grid-cols-[auto_1fr_1fr] print:gap-4 print:p-2">
+    <div className="rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-card)]">
+      <div className={`flex flex-wrap items-center gap-x-5 gap-y-1 px-4 py-2 ${open ? 'border-b border-line' : ''} print:hidden`}>
+        <div className="flex items-baseline gap-2">
+          <span className="tabular text-2xl leading-none font-bold text-lifemap-title">{year}</span>
+          <span className="text-xl leading-none font-extrabold tracking-wide">LIFE MAP</span>
+        </div>
+        {!open && (
+          <dl className="flex min-w-0 flex-1 flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+            <div className="flex min-w-0 gap-1.5">
+              <dt className="font-bold">My one Word</dt>
+              <dd className={`truncate ${n.oneWord ? 'font-semibold' : 'text-text-sub'}`}>{n.oneWord || '—'}</dd>
+            </div>
+            <div className="flex min-w-0 gap-1.5">
+              <dt className="font-bold">My Goal</dt>
+              <dd className={`max-w-[28rem] truncate ${n.goal ? '' : 'text-text-sub'}`}>{n.goal || '—'}</dd>
+            </div>
+            <div className="flex gap-1.5">
+              <dt className="font-bold">Action Plan</dt>
+              <dd className="text-text-sub">{planCount}/5줄</dd>
+            </div>
+          </dl>
+        )}
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+        {extra}
+        {onToggle && (
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={onToggle}
+            className="flex min-h-11 items-center gap-1 rounded-[var(--radius-cell)] px-3 text-sm font-medium text-accent hover:bg-hover"
+          >
+            <ChevronDown size={16} className={open ? 'rotate-180' : ''} aria-hidden />
+            {open ? '접기' : '올해 목표 펼쳐서 쓰기'}
+          </button>
+        )}
+        </div>
+      </div>
+    <header className={`${open ? 'grid' : 'hidden print:grid'} gap-5 p-4 md:grid-cols-[auto_1fr_1fr] print:grid-cols-[auto_1fr_1fr] print:gap-4 print:p-2`}>
       <div className="flex items-center gap-3">
         <div>
-          <div className="tabular text-5xl leading-none font-bold text-lifemap-title print:text-4xl">{year}</div>
-          <div className="mt-1 text-3xl leading-none font-extrabold tracking-wide text-text print:text-2xl">LIFE MAP</div>
+          <div className="tabular text-4xl leading-none font-bold text-lifemap-title">{year}</div>
+          <div className="mt-1 text-2xl leading-none font-extrabold tracking-wide text-text">LIFE MAP</div>
         </div>
         <Compass size={44} strokeWidth={1.5} className="text-text-sub" aria-hidden />
       </div>
@@ -76,5 +120,6 @@ export function LifeMapHeader({ year, note, onChange }: LifeMapHeaderProps) {
         </ol>
       </fieldset>
     </header>
+    </div>
   );
 }

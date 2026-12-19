@@ -8,6 +8,8 @@ import { activityCounts } from '../projects/projectStats';
 import { LifeMapHeader } from './LifeMapHeader';
 import { LifeMapGrid } from './LifeMapGrid';
 import { HolidayListStrip } from './HolidayListStrip';
+import { buildDayLines } from './dayLines';
+import { useDayMarks } from '../calendar/useDayMarks';
 
 export function LifeMapView({ year }: { year: number }) {
   const { data, dispatch } = usePlanner();
@@ -28,12 +30,39 @@ export function LifeMapView({ year }: { year: number }) {
     return { deadlines, worked };
   }, [data.projects]);
 
+  const detail = data.settings.lifemapDetail;
+  const marks = useDayMarks();
+  const dayLines = useMemo(
+    () => (detail ? buildDayLines(dayMap, marks, data.projects, categories) : undefined),
+    [detail, dayMap, marks, data.projects, categories],
+  );
+
   return (
     <div className="space-y-4 print:space-y-2">
       <LifeMapHeader
         year={year}
         note={data.yearNotes[String(year)]}
+        open={data.settings.lifemapHeaderOpen}
+        onToggle={() => dispatch({ type: 'SET_SETTINGS', patch: { lifemapHeaderOpen: !data.settings.lifemapHeaderOpen } })}
         onChange={(patch) => dispatch({ type: 'SET_YEAR_NOTE', year: String(year), patch })}
+        extra={
+          <div className="no-print flex items-center gap-2">
+        <span className="text-sm text-text-sub">칸 보기</span>
+        <div role="group" aria-label="연력 칸 보기" className="inline-flex rounded-[var(--radius-card)] border border-line bg-surface p-0.5">
+          {([false, true] as const).map((v) => (
+            <button
+              key={String(v)}
+              type="button"
+              aria-pressed={detail === v}
+              onClick={() => dispatch({ type: 'SET_SETTINGS', patch: { lifemapDetail: v } })}
+              className={`min-h-10 rounded-[6px] px-3 text-sm font-medium whitespace-nowrap ${detail === v ? 'bg-accent text-on-accent' : 'text-text hover:bg-hover'}`}
+            >
+              {v ? '자세히 (제목)' : '간단히 (점)'}
+            </button>
+          ))}
+        </div>
+      </div>
+        }
       />
       <LifeMapGrid
         year={year}
@@ -43,6 +72,8 @@ export function LifeMapView({ year }: { year: number }) {
         monthNotes={data.monthNotes}
         deadlines={deadlines}
         workedDays={worked}
+        dayLines={dayLines}
+        detail={detail}
         onOpenDay={openDay}
         onOpenMonth={goToMonth}
         onMemoChange={(month, value) => dispatch({ type: 'SET_MONTH_TEXT', month, field: 'lifemapMemo', value })}

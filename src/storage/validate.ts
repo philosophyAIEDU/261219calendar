@@ -103,6 +103,8 @@ const isSettings = (v: unknown): v is PlannerSettings =>
   (v.theme === 'system' || v.theme === 'light' || v.theme === 'dark') &&
   isBool(v.showAnniversaries) &&
   (v.fontSize === 'small' || v.fontSize === 'normal' || v.fontSize === 'large') &&
+  isBool(v.lifemapDetail) &&
+  isBool(v.lifemapHeaderOpen) &&
   optStr(v.backupReminderDismissedAt);
 
 const isProjectTask = (v: unknown): v is ProjectTask =>

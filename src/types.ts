@@ -100,6 +100,10 @@ export interface PlannerSettings {
   theme: ThemePref;
   showAnniversaries: boolean;
   fontSize: 'small' | 'normal' | 'large';
+  /** 연력 칸에 일정·한 일 제목까지 보여 줄지(자세히) 점만 보여 줄지(간단히) */
+  lifemapDetail: boolean;
+  /** 연력 머리 영역(올해의 한 단어·목표·실천 계획)을 펼쳐 둘지 */
+  lifemapHeaderOpen: boolean;
   backupReminderDismissedAt?: string;
 }
 

@@ -4,6 +4,7 @@ import type { Category, DateStr, EventOccurrence, Holiday, MonthNote, Project } 
 import { daysInMonth, makeDateStr, todayStr, dayOfWeek, addMonthsStr, addDaysStr } from '../../utils/date';
 import { LifeMapCell } from './LifeMapCell';
 import { MonthMemoCell } from './MonthMemoCell';
+import type { CellLine } from './dayLines';
 
 export interface LifeMapGridProps {
   year: number;
@@ -13,6 +14,9 @@ export interface LifeMapGridProps {
   monthNotes: Record<string, MonthNote>;
   deadlines?: Map<DateStr, Project[]>;
   workedDays?: Set<DateStr>;
+  /** 날짜별 일정·할 일·한 일 줄 (자세히 보기) */
+  dayLines?: Map<DateStr, CellLine[]>;
+  detail?: boolean;
   onOpenDay: (d: DateStr) => void;
   onOpenMonth: (d: DateStr) => void;
   onMemoChange: (monthKey: string, value: string) => void;
@@ -80,7 +84,11 @@ export function LifeMapGrid(props: LifeMapGridProps) {
         role="grid"
         aria-label={`${year}년 연력`}
         aria-rowcount={13}
-        className="lifemap-grid grid min-w-[1180px] grid-cols-[3rem_repeat(31,minmax(0,1fr))_8rem] xl:min-w-0"
+        className={`lifemap-grid grid xl:min-w-0 ${
+          props.detail
+            ? 'min-w-[1280px] grid-cols-[2.5rem_repeat(31,minmax(0,1fr))_7rem]'
+            : 'min-w-[1180px] grid-cols-[3rem_repeat(31,minmax(0,1fr))_8rem]'
+        }`}
       >
         <div role="row" className="contents">
           <div role="columnheader" className="sticky left-0 z-[3] border-r border-b border-line bg-month-col" aria-label="월" />
@@ -141,6 +149,8 @@ export function LifeMapGrid(props: LifeMapGridProps) {
                     occurrences={props.dayMap.get(date) ?? []}
                     deadlines={props.deadlines?.get(date) ?? []}
                     worked={props.workedDays?.has(date) ?? false}
+                    lines={props.dayLines?.get(date)}
+                    detail={props.detail}
                     categories={props.categories}
                     tabIndex={date === active ? 0 : -1}
                     onOpen={props.onOpenDay}

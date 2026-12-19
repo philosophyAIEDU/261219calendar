@@ -23,6 +23,8 @@ export function createEmptyData(): PlannerData {
       theme: 'system',
       showAnniversaries: true,
       fontSize: 'normal',
+      lifemapDetail: true,
+      lifemapHeaderOpen: false,
     },
   };
 }

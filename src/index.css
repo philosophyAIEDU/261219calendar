@@ -180,6 +180,10 @@ select:focus-visible,
   .lifemap-scroll {
     overflow: visible !important;
   }
+  /* 자세히 보기 칸은 화면에서만 키우고, 인쇄는 A4 한 장에 맞춘다 */
+  .lifemap-detail-cell {
+    min-height: 0 !important;
+  }
   .month-print-layout {
     display: grid !important;
     grid-template-columns: 7fr 3fr !important;
