@@ -6,17 +6,18 @@ import { useUi } from '../../state/UiContext';
 import { shortLabel } from '../../utils/date';
 import { useSearch, type SearchResult } from './useSearch';
 
-const KIND_LABEL: Record<SearchResult['kind'], string> = { event: '일정', todo: '할 일', goal: '목표', project: '프로젝트', task: '프로젝트 할 일', log: '한 일' };
+const KIND_LABEL: Record<SearchResult['kind'], string> = { event: '일정', todo: '할 일', goal: '목표', project: '프로젝트', task: '프로젝트 할 일', log: '한 일', video: '영상', principle: '채널 기준' };
 
 export function SearchDialog() {
   const { data } = usePlanner();
-  const { closeDialog, goToMonth, openDay, openProject } = useUi();
+  const { closeDialog, goToMonth, openDay, openProject, setView } = useUi();
   const [q, setQ] = useState('');
   const results = useSearch(data, q);
 
   const go = (r: SearchResult) => {
     closeDialog();
     if (r.projectId) return openProject(r.projectId);
+    if (r.kind === 'video' || r.kind === 'principle') return setView('videos');
     if (r.date) {
       goToMonth(r.date);
       if (r.kind === 'event') openDay(r.date);

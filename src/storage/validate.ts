@@ -7,6 +7,8 @@ import type {
   PlannerEvent,
   PlannerSettings,
   Project,
+  Video,
+  ChannelPlan,
   ProjectStage,
   ProjectTask,
   WorkLog,
@@ -95,7 +97,7 @@ export const isHoliday = (v: unknown): v is Holiday =>
 const isSettings = (v: unknown): v is PlannerSettings =>
   isObj(v) &&
   (v.weekStartsOn === 0 || v.weekStartsOn === 1) &&
-  (v.lastView === 'month' || v.lastView === 'year' || v.lastView === 'projects') &&
+  (v.lastView === 'month' || v.lastView === 'year' || v.lastView === 'projects' || v.lastView === 'videos') &&
   isValidDateStr(v.lastDate) &&
   isArrOf(v.hiddenCategoryIds, isStr) &&
   isArrOf(v.collapsedSections, isStr) &&
@@ -138,6 +140,34 @@ export const isProject = (v: unknown): v is Project =>
   isStr(v.createdAt) &&
   isStr(v.updatedAt);
 
+const VIDEO_STATUSES = ['idea', 'planned', 'script', 'filming', 'editing', 'uploaded'];
+
+export const isVideo = (v: unknown): v is Video =>
+  isObj(v) &&
+  isStr(v.id) &&
+  isStr(v.title) &&
+  optStr(v.series) &&
+  typeof v.status === 'string' &&
+  VIDEO_STATUSES.includes(v.status) &&
+  isValidDateStr(v.statusSince) &&
+  (v.targetDate === undefined || isValidDateStr(v.targetDate)) &&
+  (v.uploadedAt === undefined || isValidDateStr(v.uploadedAt)) &&
+  optStr(v.url) &&
+  optStr(v.memo) &&
+  isArrOf(v.checks, isStr) &&
+  isStr(v.createdAt) &&
+  isStr(v.updatedAt);
+
+const isChannel = (v: unknown): v is ChannelPlan =>
+  isObj(v) &&
+  isStr(v.mission) &&
+  isStr(v.audience) &&
+  isArrOf(v.principles, (p): p is { id: string; text: string } => isObj(p) && isStr(p.id) && isStr(p.text)) &&
+  isObj(v.yearGoals) &&
+  Object.entries(v.yearGoals).every(
+    ([k, g]) => /^\d{4}$/.test(k) && isObj(g) && typeof g.targetCount === 'number' && g.targetCount >= 0 && isStr(g.focus),
+  );
+
 function isRecordOf<T>(v: unknown, keyOk: (k: string) => boolean, guard: (x: unknown) => x is T): v is Record<string, T> {
   return isObj(v) && Object.entries(v).every(([k, x]) => keyOk(k) && guard(x));
 }
@@ -152,6 +182,8 @@ export function isPlannerData(v: unknown): v is PlannerData {
     isRecordOf(v.monthNotes, isMonthKey, isMonthNote) &&
     isRecordOf(v.yearNotes, (k) => /^\d{4}$/.test(k), isYearNote) &&
     isArrOf(v.projects, isProject) &&
+    isArrOf(v.videos, isVideo) &&
+    isChannel(v.channel) &&
     isSettings(v.settings)
   );
 }

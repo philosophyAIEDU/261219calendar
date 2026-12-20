@@ -16,6 +16,7 @@ import { DdayChips } from './features/dday/DdayChips';
 import { SearchDialog } from './features/search/SearchDialog';
 import { SettingsDialog } from './features/settings/SettingsDialog';
 import { ProjectsView } from './features/projects/ProjectsView';
+import { VideosView } from './features/videos/VideosView';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useMediaQuery } from './hooks/useMediaQuery';
 import { useApplyTheme } from './hooks/useTheme';
@@ -40,12 +41,13 @@ function Shell() {
   const month = toMonthKey(ui.cursor);
 
   useKeyboardShortcuts({
-    ArrowLeft: () => ui.view !== 'projects' && ui.goPrev(),
-    ArrowRight: () => ui.view !== 'projects' && ui.goNext(),
+    ArrowLeft: () => (ui.view === 'month' || ui.view === 'year') && ui.goPrev(),
+    ArrowRight: () => (ui.view === 'month' || ui.view === 'year') && ui.goNext(),
     t: ui.goToday,
     m: () => ui.setView('month'),
     y: () => ui.setView('year'),
     p: () => ui.setView('projects'),
+    v: () => ui.setView('videos'),
     n: () => ui.openNewEvent(),
     '/': () => ui.openDialog('search'),
   });
@@ -58,7 +60,7 @@ function Shell() {
       <Header theme={theme} />
       <StorageBanners />
       <main id="main" className="mx-auto max-w-[1920px] px-3 py-3 sm:px-5 print:p-0">
-        {ui.view !== 'projects' && (
+        {(ui.view === 'month' || ui.view === 'year') && (
           <div className="no-print mb-3 flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
             <DdayChips />
             <CategoryFilter />
@@ -68,6 +70,8 @@ function Shell() {
         {ui.view === 'year' && <LifeMapView year={Number(ui.cursor.slice(0, 4))} />}
 
         {ui.view === 'projects' && <ProjectsView />}
+
+        {ui.view === 'videos' && <VideosView />}
 
         {ui.view === 'month' && (
           <>

@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type { DateStr, PlannerData } from '../../types';
 
 export interface SearchResult {
-  kind: 'event' | 'todo' | 'goal' | 'project' | 'task' | 'log';
+  kind: 'event' | 'todo' | 'goal' | 'project' | 'task' | 'log' | 'video' | 'principle';
   title: string;
   detail: string;
   date?: DateStr;
@@ -11,7 +11,7 @@ export interface SearchResult {
   projectId?: string;
 }
 
-/** 일정(제목·메모·장소), 할 일, 목표, 프로젝트(이름·할 일·기록)를 대상으로 검색 */
+/** 일정(제목·메모·장소), 할 일, 목표, 프로젝트(이름·할 일·기록), 영상(제목·시리즈·메모)·채널 기준을 대상으로 검색 */
 export function searchPlanner(data: PlannerData, query: string): SearchResult[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
@@ -31,6 +31,12 @@ export function searchPlanner(data: PlannerData, query: string): SearchResult[] 
     for (const s of p.stages) for (const t of s.tasks) if (has(t.text)) out.push({ kind: 'task', title: t.text, detail: `${p.name} · ${s.title}`, projectId: p.id, date: t.doneAt ?? t.dueDate });
     for (const l of p.logs) if (has(l.text)) out.push({ kind: 'log', title: l.text, detail: `${p.name} 기록`, projectId: p.id, date: l.date });
   }
+  for (const v of data.videos) {
+    if (has(v.title) || has(v.series) || has(v.memo)) {
+      out.push({ kind: 'video', title: v.title, detail: [v.series, v.status === 'uploaded' ? '업로드함' : '만들 영상'].filter(Boolean).join(' · '), date: v.status === 'uploaded' ? v.uploadedAt : v.targetDate });
+    }
+  }
+  for (const p of data.channel.principles) if (has(p.text)) out.push({ kind: 'principle', title: p.text, detail: '채널 기준' });
   return out.slice(0, 100);
 }
 

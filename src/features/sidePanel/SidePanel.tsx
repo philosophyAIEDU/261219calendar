@@ -4,6 +4,7 @@ import { GoalList } from './GoalList';
 import { TodoList } from './TodoList';
 import { MonthReview, ResolutionCard } from './ResolutionCard';
 import { ProjectSummary } from '../projects/ProjectSummary';
+import { ChannelSummary } from '../videos/ChannelSummary';
 import { BackupReminder } from '../../components/Banners';
 
 export function SidePanel({ month }: { month: MonthKey }) {
@@ -14,6 +15,9 @@ export function SidePanel({ month }: { month: MonthKey }) {
       </div>
       <div className="no-print">
         <ProjectSummary />
+      </div>
+      <div className="no-print">
+        <ChannelSummary month={month} />
       </div>
       <GoalList month={month} />
       <TodoList month={month} />

@@ -255,6 +255,61 @@ export function plannerReducer(state: PlannerData, action: PlannerAction): Plann
       return updateProject(state, action.projectId, (p) => ({ ...p, logs: [...p.logs, action.log] }));
     case 'DELETE_LOG':
       return updateProject(state, action.projectId, (p) => ({ ...p, logs: p.logs.filter((l) => l.id !== action.logId) }));
+    case 'UPSERT_VIDEO': {
+      const exists = state.videos.some((v) => v.id === action.video.id);
+      return {
+        ...state,
+        videos: exists ? state.videos.map((v) => (v.id === action.video.id ? action.video : v)) : [...state.videos, action.video],
+      };
+    }
+    case 'DELETE_VIDEO':
+      return { ...state, videos: state.videos.filter((v) => v.id !== action.id) };
+    case 'SET_VIDEO_STATUS':
+      // 단계가 바뀐 날을 기록한다. 업로드 완료로 옮기면 업로드일이 비어 있을 때 오늘로 채운다.
+      return {
+        ...state,
+        videos: state.videos.map((v) => {
+          if (v.id !== action.id || v.status === action.status) return v;
+          const uploadedAt = action.status === 'uploaded' ? (v.uploadedAt ?? action.today) : undefined;
+          return { ...v, status: action.status, statusSince: action.today, uploadedAt, updatedAt: new Date().toISOString() };
+        }),
+      };
+    case 'TOGGLE_VIDEO_CHECK':
+      return {
+        ...state,
+        videos: state.videos.map((v) =>
+          v.id !== action.id
+            ? v
+            : { ...v, checks: v.checks.includes(action.principleId) ? v.checks.filter((c) => c !== action.principleId) : [...v.checks, action.principleId] },
+        ),
+      };
+    case 'SET_CHANNEL':
+      return { ...state, channel: { ...state.channel, ...action.patch } };
+    case 'ADD_PRINCIPLE':
+      return { ...state, channel: { ...state.channel, principles: [...state.channel.principles, action.principle] } };
+    case 'UPDATE_PRINCIPLE':
+      return {
+        ...state,
+        channel: { ...state.channel, principles: state.channel.principles.map((p) => (p.id === action.id ? { ...p, text: action.text } : p)) },
+      };
+    case 'DELETE_PRINCIPLE':
+      // 기준을 지우면 영상들의 체크 기록에서도 함께 뺀다.
+      return {
+        ...state,
+        channel: { ...state.channel, principles: state.channel.principles.filter((p) => p.id !== action.id) },
+        videos: state.videos.map((v) => (v.checks.includes(action.id) ? { ...v, checks: v.checks.filter((c) => c !== action.id) } : v)),
+      };
+    case 'MOVE_PRINCIPLE': {
+      const i = state.channel.principles.findIndex((p) => p.id === action.id);
+      return { ...state, channel: { ...state.channel, principles: swap(state.channel.principles, i, i + action.direction) } };
+    }
+    case 'SET_VIDEO_YEAR_GOAL': {
+      const cur = state.channel.yearGoals[action.year] ?? { targetCount: 0, focus: '' };
+      return {
+        ...state,
+        channel: { ...state.channel, yearGoals: { ...state.channel.yearGoals, [action.year]: { ...cur, ...action.patch } } },
+      };
+    }
     default:
       return state;
   }

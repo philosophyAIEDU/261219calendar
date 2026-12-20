@@ -28,6 +28,10 @@ describe('buildDayLines (연력 자세히 보기)', () => {
         todos: [{ month: '2027-01', todo: { id: 'x', text: '치과', done: false, priority: 'normal', order: 0, dueDate: '2027-01-05' } }],
         deadlines: [], activity: [],
         projectTasksDue: project.stages[0].tasks.map((task) => ({ project, stageId: 's', task })),
+        videos: [
+          { id: 'v1', title: 'AI 수업 설계', status: 'editing', statusSince: '2027-01-01', targetDate: '2027-01-05', checks: [], createdAt: '', updatedAt: '' },
+          { id: 'v2', title: '루브릭 만들기', status: 'uploaded', statusSince: '2027-01-05', uploadedAt: '2027-01-05', checks: [], createdAt: '', updatedAt: '' },
+        ],
       }],
     ]);
     const lines = buildDayLines(dayMap, marks, [project], new Map(DEFAULT_CATEGORIES.map((c) => [c.id, c]))).get('2027-01-05')!;
@@ -36,6 +40,8 @@ describe('buildDayLines (연력 자세히 보기)', () => {
       ['event', '팀 회의'],
       ['todo', '치과'],
       ['todo', '2장'],
+      ['todo', '▶ AI 수업 설계'],
+      ['done', '▶ 업로드 루브릭 만들기'],
       ['done', '1장'],
       ['done', '자료 정리'],
     ]);

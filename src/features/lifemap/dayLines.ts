@@ -14,6 +14,8 @@ export interface CellLine {
 }
 
 const ETC = '#8A8F98';
+/** 영상 줄 색 (연력·달력 공통) */
+export const VIDEO_COLOR = '#7B5EA7';
 
 /*
  * 연력 "자세히" 보기에서 칸에 보여 줄 줄 목록을 날짜별로 만든다.
@@ -56,6 +58,10 @@ export function buildDayLines(
     for (const { project, task } of m.projectTasksDue) {
       if (task.done) continue;
       push(d, { key: `pt-${task.id}`, text: task.text, color: project.color, kind: 'todo', time: task.startTime });
+    }
+    for (const v of m.videos) {
+      const up = v.status === 'uploaded';
+      push(d, { key: `v-${v.id}`, text: `${up ? '▶ 업로드 ' : '▶ '}${v.title}`, color: VIDEO_COLOR, kind: up ? 'done' : 'todo', done: up });
     }
   }
 

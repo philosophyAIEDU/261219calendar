@@ -88,7 +88,7 @@ export interface Holiday {
 }
 
 export type ThemePref = 'system' | 'light' | 'dark';
-export type ViewMode = 'month' | 'year' | 'projects';
+export type ViewMode = 'month' | 'year' | 'projects' | 'videos';
 
 export interface PlannerSettings {
   weekStartsOn: 0 | 1;
@@ -115,7 +115,55 @@ export interface PlannerData {
   monthNotes: Record<MonthKey, MonthNote>;
   yearNotes: Record<string, YearNote>;
   projects: Project[];
+  videos: Video[];
+  channel: ChannelPlan;
   settings: PlannerSettings;
+}
+
+/* ───── 영상(채널) 관리 ─────
+ * 채널 방향성과 "꼭 지킬 기준"을 적어 두고, 영상마다 기준을 체크해 방향을 놓치지 않게 한다.
+ * 영상은 아이디어 → 기획 → 대본 → 촬영 → 편집 → 업로드 완료 순서로 관리한다. */
+export type VideoStatus = 'idea' | 'planned' | 'script' | 'filming' | 'editing' | 'uploaded';
+
+export interface Video {
+  id: string;
+  title: string;
+  /** 시리즈·주제 (예: AI 도구 활용, 수업 설계, 평가) */
+  series?: string;
+  status: VideoStatus;
+  /** 지금 단계에 들어온 날 — 한 단계에 오래 머물면 알려 준다 */
+  statusSince: DateStr;
+  /** 업로드 예정일 */
+  targetDate?: DateStr;
+  uploadedAt?: DateStr;
+  url?: string;
+  /** 핵심 메시지·메모 */
+  memo?: string;
+  /** 체크한 채널 기준(Principle id) */
+  checks: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Principle {
+  id: string;
+  text: string;
+}
+
+export interface VideoYearGoal {
+  /** 올해 올릴 영상 수 목표 (0이면 미정) */
+  targetCount: number;
+  /** 올해 집중할 주제·방향 */
+  focus: string;
+}
+
+export interface ChannelPlan {
+  /** 채널 방향성: 누구에게 무엇을 */
+  mission: string;
+  /** 주 시청자 */
+  audience: string;
+  principles: Principle[];
+  yearGoals: Record<string, VideoYearGoal>;
 }
 
 /* ───── 프로젝트(책 쓰기·앱 개발 같은 장기 작업) ─────

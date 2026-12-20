@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { Flag, Plus, Star } from 'lucide-react';
+import { Flag, PlaySquare, Plus, Star } from 'lucide-react';
+import { VIDEO_COLOR } from '../lifemap/dayLines';
 import type { DateStr } from '../../types';
 import { Modal } from '../../components/Modal';
 import { Button } from '../../components/Button';
@@ -12,7 +13,7 @@ import { longLabel } from '../../utils/date';
 
 /** 하루의 모든 것: 공휴일 이름, 일정, 마감 할 일, 프로젝트 마감·작업. 여기서 바로 일정 추가 가능. */
 export function DayPopover({ date }: { date: DateStr }) {
-  const { closeDay, openNewEvent, openEditEvent, openProject } = useUi();
+  const { closeDay, openNewEvent, openEditEvent, openProject, setView } = useUi();
   const { occurrences } = useEventRange(date, date);
   const holidayMap = useHolidayMap(useMemo(() => [Number(date.slice(0, 4))], [date]));
   const holidays = holidayMap.get(date) ?? [];
@@ -78,6 +79,23 @@ export function DayPopover({ date }: { date: DateStr }) {
         <section className="mt-4">
           <h3 className="mb-1 text-sm font-semibold text-text-sub">할 일</h3>
           <DayTaskList marks={marks} />
+        </section>
+      )}
+      {marks && marks.videos.length > 0 && (
+        <section className="mt-4">
+          <h3 className="mb-1 text-sm font-semibold text-text-sub">영상</h3>
+          <ul className="space-y-1">
+            {marks.videos.map((v) => (
+              <li key={v.id}>
+                <button type="button" className="flex min-h-11 items-center gap-2 text-left hover:underline" onClick={() => { closeDay(); setView('videos'); }}>
+                  <PlaySquare size={16} style={{ color: VIDEO_COLOR }} fill={v.status === 'uploaded' ? 'currentColor' : 'none'} aria-hidden />
+                  <span>
+                    <strong>{v.title}</strong> {v.status === 'uploaded' ? '— 업로드함' : '— 업로드 예정'}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
       {marks && (marks.deadlines.length > 0 || marks.activity.length > 0) && (

@@ -14,6 +14,8 @@ export function createEmptyData(): PlannerData {
     monthNotes: {},
     yearNotes: {},
     projects: [],
+    videos: [],
+    channel: { mission: '', audience: '', principles: [], yearGoals: {} },
     settings: {
       weekStartsOn: 0,
       lastView: 'month',

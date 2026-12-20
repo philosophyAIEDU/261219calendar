@@ -8,6 +8,7 @@ export const SHORTCUT_LIST: { keys: string; desc: string }[] = [
   { keys: 'M', desc: '월간 보기' },
   { keys: 'Y', desc: '연간 보기 (LIFE MAP)' },
   { keys: 'P', desc: '프로젝트 보기' },
+  { keys: 'V', desc: '영상 보기' },
   { keys: 'N', desc: '새 일정' },
   { keys: '/', desc: '검색' },
   { keys: 'Esc', desc: '창 닫기' },

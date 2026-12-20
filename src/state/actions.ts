@@ -13,6 +13,11 @@ import type {
   ProjectTask,
   Todo,
   YearNote,
+  ChannelPlan,
+  Principle,
+  Video,
+  VideoStatus,
+  VideoYearGoal,
 } from '../types';
 
 export type MonthTextField = 'resolution' | 'lifemapMemo' | 'reviewGood' | 'reviewBad';
@@ -59,6 +64,17 @@ export type PlannerAction =
   | { type: 'TOGGLE_TASK'; projectId: string; stageId: string; taskId: string; today: DateStr }
   | { type: 'DELETE_TASK'; projectId: string; stageId: string; taskId: string }
   | { type: 'ADD_LOG'; projectId: string; log: { id: string; date: DateStr; text: string } }
-  | { type: 'DELETE_LOG'; projectId: string; logId: string };
+  | { type: 'DELETE_LOG'; projectId: string; logId: string }
+  // 영상
+  | { type: 'UPSERT_VIDEO'; video: Video }
+  | { type: 'DELETE_VIDEO'; id: string }
+  | { type: 'SET_VIDEO_STATUS'; id: string; status: VideoStatus; today: DateStr }
+  | { type: 'TOGGLE_VIDEO_CHECK'; id: string; principleId: string }
+  | { type: 'SET_CHANNEL'; patch: Partial<Pick<ChannelPlan, 'mission' | 'audience'>> }
+  | { type: 'ADD_PRINCIPLE'; principle: Principle }
+  | { type: 'UPDATE_PRINCIPLE'; id: string; text: string }
+  | { type: 'DELETE_PRINCIPLE'; id: string }
+  | { type: 'MOVE_PRINCIPLE'; id: string; direction: -1 | 1 }
+  | { type: 'SET_VIDEO_YEAR_GOAL'; year: string; patch: Partial<VideoYearGoal> };
 
 export type { MonthNote };

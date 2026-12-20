@@ -10,7 +10,7 @@ export function Header({ theme }: { theme: ResolvedTheme }) {
   const { saveState, dispatch } = usePlanner();
   const ui = useUi();
   const title =
-    ui.view === 'year' ? `${ui.cursor.slice(0, 4)}년` : ui.view === 'month' ? formatKo(ui.cursor, 'yyyy년 M월') : '프로젝트';
+    ui.view === 'year' ? `${ui.cursor.slice(0, 4)}년` : ui.view === 'month' ? formatKo(ui.cursor, 'yyyy년 M월') : ui.view === 'videos' ? '영상' : '프로젝트';
 
   return (
     <header className="no-print sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur">
@@ -19,7 +19,7 @@ export function Header({ theme }: { theme: ResolvedTheme }) {
           <CalendarDays size={22} aria-hidden />
           <span className="hidden sm:inline">나만의 플래너</span>
         </div>
-        {ui.view !== 'projects' && (
+        {(ui.view === 'month' || ui.view === 'year') && (
           <div className="flex items-center">
             <IconButton label={ui.view === 'year' ? '이전 해' : '이전 달'} onClick={ui.goPrev}>
               <ChevronLeft size={20} aria-hidden />
@@ -57,7 +57,7 @@ export function Header({ theme }: { theme: ResolvedTheme }) {
           >
             {theme === 'dark' ? <Sun size={20} aria-hidden /> : <Moon size={20} aria-hidden />}
           </IconButton>
-          {ui.view !== 'projects' && (
+          {(ui.view === 'month' || ui.view === 'year') && (
             <span className="hidden sm:contents">
               <IconButton label="인쇄" onClick={() => window.print()}>
                 <Printer size={20} aria-hidden />

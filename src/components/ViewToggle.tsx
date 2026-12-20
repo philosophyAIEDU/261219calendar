@@ -4,6 +4,7 @@ const OPTIONS: { v: ViewMode; label: string; key: string }[] = [
   { v: 'month', label: '월간', key: 'M' },
   { v: 'year', label: '연간', key: 'Y' },
   { v: 'projects', label: '프로젝트', key: 'P' },
+  { v: 'videos', label: '영상', key: 'V' },
 ];
 
 export function ViewToggle({ value, onChange }: { value: ViewMode; onChange: (v: ViewMode) => void }) {

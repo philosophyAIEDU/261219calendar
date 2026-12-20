@@ -1,5 +1,6 @@
 import type { KeyboardEvent } from 'react';
-import { CheckSquare, Flag } from 'lucide-react';
+import { CheckSquare, Flag, PlaySquare } from 'lucide-react';
+import { VIDEO_COLOR } from '../lifemap/dayLines';
 import type { Category, DateStr, EventOccurrence, Holiday } from '../../types';
 import { EventBar } from './EventBar';
 import type { DayMarks } from './useDayMarks';
@@ -53,6 +54,8 @@ export function DayCell(props: DayCellProps) {
   if (taskCount) labelParts.push(`할 일 ${taskCount}개`);
   if (marks?.deadlines.length) labelParts.push(`프로젝트 마감 ${marks.deadlines.map((p) => p.name).join(', ')}`);
   if (marks?.activity.length) labelParts.push('프로젝트 작업한 날');
+  const videoTitle = marks?.videos.map((v) => `${v.status === 'uploaded' ? '업로드함' : '업로드 예정'}: ${v.title}`).join('\n') ?? '';
+  if (marks?.videos.length) labelParts.push(`영상 ${marks.videos.length}편`);
 
   return (
     <div
@@ -80,6 +83,12 @@ export function DayCell(props: DayCellProps) {
             <span className="flex items-center gap-px text-[11px] text-text-sub" title={taskTitle}>
               <CheckSquare size={13} aria-hidden />
               {taskCount > 1 && <span className="tabular">{taskCount}</span>}
+            </span>
+          )}
+          {marks && marks.videos.length > 0 && (
+            <span className="flex items-center gap-px text-[11px]" style={{ color: VIDEO_COLOR }} title={videoTitle}>
+              <PlaySquare size={13} aria-hidden fill={marks.videos.some((v) => v.status === 'uploaded') ? 'currentColor' : 'none'} />
+              {marks.videos.length > 1 && <span className="tabular">{marks.videos.length}</span>}
             </span>
           )}
           {marks?.deadlines.map((p) => (
