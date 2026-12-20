@@ -51,7 +51,7 @@ export function YearPlan({ year, onYear, months, month, onMonth, currentMonth }:
             className="w-full rounded-[var(--radius-cell)] border border-line bg-surface px-3 py-2 text-text"
             value={goal.focus}
             onChange={(e) => dispatch({ type: 'SET_VIDEO_YEAR_GOAL', year: key, patch: { focus: e.target.value } })}
-            placeholder={'예: 상반기 – 수업 설계에 AI 쓰기 기초 시리즈\n하반기 – 과정 중심 평가·AI 윤리 심화'}
+            placeholder={'예: 상반기 – 처음 보는 분을 위한 입문 시리즈\n하반기 – 실전 사례·구독자 Q&A'}
             maxLength={1000}
           />
         </div>

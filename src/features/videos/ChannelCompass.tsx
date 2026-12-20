@@ -46,7 +46,7 @@ export function ChannelCompass({ uploadedThisYear, year }: { uploadedThisYear: V
             className={`${fieldCls} memo-paper py-2 text-base font-semibold`}
             value={mission}
             onChange={(e) => dispatch({ type: 'SET_CHANNEL', patch: { mission: e.target.value } })}
-            placeholder="예: 교수님·교육자가 AI를 두려움 없이 수업에 들여와, 학생의 생각하는 힘을 키우도록 돕는다."
+            placeholder="예: 바쁜 사람도 영상 하나로 바로 따라 해 볼 수 있는 실용적인 방법을 알려 준다."
             maxLength={300}
           />
         </div>
@@ -58,7 +58,7 @@ export function ChannelCompass({ uploadedThisYear, year }: { uploadedThisYear: V
             className={`${fieldCls} py-2`}
             value={audience}
             onChange={(e) => dispatch({ type: 'SET_CHANNEL', patch: { audience: e.target.value } })}
-            placeholder="예: 대학 교수님, 초·중·고 선생님, 교육 연구자"
+            placeholder="예: 처음 시작하는 입문자, 20~30대 직장인"
             maxLength={200}
           />
         </div>
@@ -127,7 +127,7 @@ export function ChannelCompass({ uploadedThisYear, year }: { uploadedThisYear: V
             className={`${fieldCls} min-h-11 flex-1`}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder="새 기준 (예: 10분 안에 핵심 하나만 전달하는가?)"
+            placeholder="새 기준 (예: 한 영상에 핵심은 하나만 담았는가?)"
             maxLength={200}
           />
           <Button type="submit">

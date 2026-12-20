@@ -29,8 +29,8 @@ describe('buildDayLines (연력 자세히 보기)', () => {
         deadlines: [], activity: [],
         projectTasksDue: project.stages[0].tasks.map((task) => ({ project, stageId: 's', task })),
         videos: [
-          { id: 'v1', title: 'AI 수업 설계', status: 'editing', statusSince: '2027-01-01', targetDate: '2027-01-05', checks: [], createdAt: '', updatedAt: '' },
-          { id: 'v2', title: '루브릭 만들기', status: 'uploaded', statusSince: '2027-01-05', uploadedAt: '2027-01-05', checks: [], createdAt: '', updatedAt: '' },
+          { id: 'v1', title: '촬영 장비 소개', status: 'editing', statusSince: '2027-01-01', targetDate: '2027-01-05', checks: [], createdAt: '', updatedAt: '' },
+          { id: 'v2', title: '구독자 Q&A', status: 'uploaded', statusSince: '2027-01-05', uploadedAt: '2027-01-05', checks: [], createdAt: '', updatedAt: '' },
         ],
       }],
     ]);
@@ -40,8 +40,8 @@ describe('buildDayLines (연력 자세히 보기)', () => {
       ['event', '팀 회의'],
       ['todo', '치과'],
       ['todo', '2장'],
-      ['todo', '▶ AI 수업 설계'],
-      ['done', '▶ 업로드 루브릭 만들기'],
+      ['todo', '▶ 촬영 장비 소개'],
+      ['done', '▶ 업로드 구독자 Q&A'],
       ['done', '1장'],
       ['done', '자료 정리'],
     ]);

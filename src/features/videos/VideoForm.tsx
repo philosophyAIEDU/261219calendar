@@ -87,7 +87,7 @@ export function VideoForm({ initial, defaultStatus, principles, seriesOptions, o
         </div>
         <div>
           <label htmlFor="vf-series" className={labelCls}>시리즈·주제 묶음</label>
-          <input id="vf-series" className={inputCls} list="vf-series-list" value={series} onChange={(e) => setSeries(e.target.value)} placeholder="예: 수업에 바로 쓰는 AI" maxLength={40} />
+          <input id="vf-series" className={inputCls} list="vf-series-list" value={series} onChange={(e) => setSeries(e.target.value)} placeholder="예: 입문 시리즈" maxLength={40} />
           <datalist id="vf-series-list">
             {seriesOptions.map((s) => (
               <option key={s} value={s} />
@@ -126,7 +126,7 @@ export function VideoForm({ initial, defaultStatus, principles, seriesOptions, o
             className={`${inputCls} py-2`}
             value={memo}
             onChange={(e) => setMemo(e.target.value)}
-            placeholder="이 영상을 본 교육자가 가져갈 한 가지는?"
+            placeholder="이 영상을 본 시청자가 가져갈 한 가지는?"
             maxLength={1000}
           />
         </div>

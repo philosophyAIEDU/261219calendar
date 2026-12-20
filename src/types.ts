@@ -128,7 +128,7 @@ export type VideoStatus = 'idea' | 'planned' | 'script' | 'filming' | 'editing' 
 export interface Video {
   id: string;
   title: string;
-  /** 시리즈·주제 (예: AI 도구 활용, 수업 설계, 평가) */
+  /** 시리즈·주제 (예: 입문 시리즈, 리뷰, 브이로그) */
   series?: string;
   status: VideoStatus;
   /** 지금 단계에 들어온 날 — 한 단계에 오래 머물면 알려 준다 */
