@@ -26,7 +26,7 @@ describe('buildDayLines (연력 자세히 보기)', () => {
     const marks = new Map<string, DayMarks>([
       ['2027-01-05', {
         todos: [{ month: '2027-01', todo: { id: 'x', text: '치과', done: false, priority: 'normal', order: 0, dueDate: '2027-01-05' } }],
-        deadlines: [], activity: [],
+        deadlines: [], activity: [], doneTodos: [],
         projectTasksDue: project.stages[0].tasks.map((task) => ({ project, stageId: 's', task })),
         videos: [
           { id: 'v1', title: '촬영 장비 소개', status: 'editing', statusSince: '2027-01-01', targetDate: '2027-01-05', checks: [], createdAt: '', updatedAt: '' },

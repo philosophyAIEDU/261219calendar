@@ -98,3 +98,43 @@ describe('plannerReducer — 프로젝트', () => {
     expect(s.projects[0].stages[0].tasks[0].doneAt).toBeUndefined();
   });
 });
+
+describe('plannerReducer — 할 일 넘기기·완료 기록', () => {
+  const note = (todos: PlannerData['monthNotes'][string]['todos']) => ({ goals: [], resolution: '', lifemapMemo: '', todos });
+
+  it('지난 여러 달의 미완료 할 일을 이번 달로 한 번만 가져오고, 내용과 처음 달을 기억한다', () => {
+    const base: PlannerData = {
+      ...createEmptyData(),
+      monthNotes: {
+        '2027-01': note([{ id: 'a', text: '수업 준비', done: false, priority: 'high', order: 0, place: '302호', prep: [{ id: 'p', text: '자료', done: true }] }]),
+        '2027-02': note([
+          { id: 'b', text: '서류', done: false, priority: 'normal', order: 0, carriedFrom: '2026-12' },
+          { id: 'c', text: '끝남', done: true, priority: 'normal', order: 1 },
+        ]),
+        '2027-03': note([{ id: 'd', text: '이번 달 일', done: false, priority: 'normal', order: 0 }]),
+      },
+    };
+    let s = plannerReducer(base, { type: 'AUTO_CARRY_TODOS', currentMonth: '2027-03', makeId });
+    const march = s.monthNotes['2027-03'].todos;
+    expect(march.map((t) => [t.text, t.carriedFrom, t.order])).toEqual([
+      ['이번 달 일', undefined, 0],
+      ['수업 준비', '2027-01', 1],
+      ['서류', '2026-12', 2],
+    ]);
+    expect(march[1]).toMatchObject({ place: '302호', prep: [{ text: '자료', done: true }], priority: 'high' });
+    expect(s.monthNotes['2027-01'].todos[0].carriedTo).toBe('2027-03');
+    expect(s.monthNotes['2027-02'].todos.find((t) => t.id === 'c')?.carriedTo).toBeUndefined();
+    const again = plannerReducer(s, { type: 'AUTO_CARRY_TODOS', currentMonth: '2027-03', makeId });
+    expect(again).toBe(s);
+    s = again;
+  });
+
+  it('완료 체크하면 그날이 기록되고, 해제하면 지워진다', () => {
+    let s: PlannerData = { ...createEmptyData(), monthNotes: { '2027-01': note([{ id: 'a', text: 'x', done: false, priority: 'normal', order: 0 }]) } };
+    s = plannerReducer(s, { type: 'SET_TODO_DONE', month: '2027-01', id: 'a', done: true, today: '2027-01-09' });
+    expect(s.monthNotes['2027-01'].todos[0]).toMatchObject({ done: true, doneAt: '2027-01-09' });
+    s = plannerReducer(s, { type: 'SET_TODO_DONE', month: '2027-01', id: 'a', done: false, today: '2027-01-10' });
+    expect(s.monthNotes['2027-01'].todos[0].doneAt).toBeUndefined();
+  });
+});
+

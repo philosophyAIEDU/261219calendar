@@ -55,6 +55,9 @@ export function buildDayLines(
     for (const { todo } of m.todos) {
       push(d, { key: `t-${todo.id}`, text: todo.text, color: ETC, kind: 'todo', done: todo.done, time: todo.startTime });
     }
+    for (const { todo } of m.doneTodos) {
+      push(d, { key: `td-${todo.id}`, text: todo.text, color: ETC, kind: 'done', done: true });
+    }
     for (const { project, task } of m.projectTasksDue) {
       if (task.done) continue;
       push(d, { key: `pt-${task.id}`, text: task.text, color: project.color, kind: 'todo', time: task.startTime });

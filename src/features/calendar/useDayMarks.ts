@@ -20,6 +20,8 @@ export interface DayMarks {
   /** 이 날 프로젝트 작업을 한 기록(할 일 완료·작업 기록) */
   activity: { project: Project; count: number }[];
   projectTasksDue: DayProjectTask[];
+  /** 날짜 없이 적어 두었다가 이 날 완료한 할 일 */
+  doneTodos: DayTodo[];
   /** 이 날 업로드 예정(아직 안 올림)이거나 이 날 올린 영상 */
   videos: Video[];
 }
@@ -39,13 +41,16 @@ export function useDayMarks(): Map<DateStr, DayMarks> {
     const get = (d: DateStr) => {
       let m = map.get(d);
       if (!m) {
-        m = { todos: [], deadlines: [], activity: [], projectTasksDue: [], videos: [] };
+        m = { todos: [], deadlines: [], activity: [], projectTasksDue: [], doneTodos: [], videos: [] };
         map.set(d, m);
       }
       return m;
     };
     for (const [month, note] of Object.entries(monthNotes)) {
-      for (const t of note.todos) if (t.dueDate && !t.carriedTo) get(t.dueDate).todos.push({ todo: t, month });
+      for (const t of note.todos) {
+        if (t.dueDate && !t.carriedTo) get(t.dueDate).todos.push({ todo: t, month });
+        else if (!t.dueDate && t.done && t.doneAt) get(t.doneAt).doneTodos.push({ todo: t, month });
+      }
     }
     for (const p of projects) {
       if (p.targetDate && p.status !== 'done') get(p.targetDate).deadlines.push(p);

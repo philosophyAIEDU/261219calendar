@@ -20,10 +20,20 @@ export function DayTaskList({ marks, hideDone = false, emptyText }: { marks?: Da
     ...(marks?.todos ?? []).map(({ todo, month }) => ({
       key: `todo-${todo.id}`,
       text: todo.text,
+      sub: todo.place,
       start: todo.startTime,
       end: todo.endTime,
       done: todo.done,
-      toggle: () => dispatch({ type: 'UPDATE_TODO', month, id: todo.id, patch: { done: !todo.done } }),
+      toggle: () => dispatch({ type: 'SET_TODO_DONE', month, id: todo.id, done: !todo.done, today }),
+    })),
+    ...(marks?.doneTodos ?? []).map(({ todo, month }) => ({
+      key: `done-${todo.id}`,
+      text: todo.text,
+      sub: todo.place,
+      start: undefined,
+      end: undefined,
+      done: true,
+      toggle: () => dispatch({ type: 'SET_TODO_DONE', month, id: todo.id, done: false, today }),
     })),
     ...(marks?.projectTasksDue ?? []).map(({ project, stageId, task }) => ({
       key: `task-${task.id}`,

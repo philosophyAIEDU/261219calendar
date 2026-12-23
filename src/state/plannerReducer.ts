@@ -23,6 +23,39 @@ function updateStage(p: Project, stageId: string, fn: (s: ProjectStage) => Proje
 const sortTodos = (todos: Todo[]) => [...todos].sort((a, b) => a.order - b.order);
 const renumber = (todos: Todo[]) => todos.map((t, i) => ({ ...t, order: i }));
 
+/** 넘길 수 있는 할 일: 미완료이면서 아직 넘기지 않은 것 */
+export const isCarryable = (t: Todo) => !t.done && !t.carriedTo;
+
+/** 지난 달들 중 이번 달로 자동으로 넘어갈 할 일 수 */
+export function countCarryable(state: PlannerData, currentMonth: MonthKey): number {
+  return Object.entries(state.monthNotes)
+    .filter(([m]) => m < currentMonth)
+    .reduce((sum, [, n]) => sum + n.todos.filter(isCarryable).length, 0);
+}
+
+/*
+ * 미완료이면서 아직 넘기지 않은 할 일을 target 달로 "복사"하고, 원래 달에는 넘김 표시를 남긴다.
+ * 내용(장소·할 내용·준비물·메모·날짜·시간)은 그대로 옮기고, 처음 적은 달을 carriedFrom으로 기억한다.
+ */
+function carryTodos(state: PlannerData, sources: MonthKey[], target: MonthKey, makeId: () => string): PlannerData {
+  let s = state;
+  const moved: Todo[] = [];
+  for (const month of sources) {
+    if (month === target) continue;
+    const note = s.monthNotes[month];
+    if (!note) continue;
+    const toCarry = sortTodos(note.todos).filter(isCarryable);
+    if (toCarry.length === 0) continue;
+    const ids = new Set(toCarry.map((t) => t.id));
+    s = updateMonth(s, month, (n) => ({ ...n, todos: n.todos.map((t) => (ids.has(t.id) ? { ...t, carriedTo: target } : t)) }));
+    for (const t of toCarry) {
+      moved.push({ ...t, id: makeId(), carriedTo: undefined, carriedFrom: t.carriedFrom ?? month, doneAt: undefined, prep: t.prep?.map((p) => ({ ...p })) });
+    }
+  }
+  if (moved.length === 0) return state;
+  return updateMonth(s, target, (n) => ({ ...n, todos: [...n.todos, ...moved.map((t, i) => ({ ...t, order: n.todos.length + i }))] }));
+}
+
 function swap<T>(arr: T[], i: number, j: number): T[] {
   if (i < 0 || j < 0 || i >= arr.length || j >= arr.length) return arr;
   const copy = [...arr];
@@ -154,35 +187,19 @@ export function plannerReducer(state: PlannerData, action: PlannerAction): Plann
         sorted.splice(to, 0, moved);
         return { ...n, todos: renumber(sorted) };
       });
-    case 'CARRY_OVER_TODOS': {
-      // 미완료이면서 아직 넘기지 않은 할 일을 다음 달로 "복사"하고, 원래 달에는 넘김 표시를 남긴다.
-      const next = nextMonthKey(action.month);
-      const source = state.monthNotes[action.month];
-      if (!source) return state;
-      const toCarry = sortTodos(source.todos).filter((t) => !t.done && !t.carriedTo);
-      if (toCarry.length === 0) return state;
-      let s = updateMonth(state, action.month, (n) => ({
-        ...n,
-        todos: n.todos.map((t) => (toCarry.some((c) => c.id === t.id) ? { ...t, carriedTo: next } : t)),
-      }));
-      s = updateMonth(s, next, (n) => ({
-        ...n,
-        todos: [
-          ...n.todos,
-          ...toCarry.map((t, i) => ({
-            id: action.makeId(),
-            text: t.text,
-            done: false,
-            dueDate: t.dueDate,
-            startTime: t.startTime,
-            endTime: t.endTime,
-            priority: t.priority,
-            order: n.todos.length + i,
-          })),
-        ],
-      }));
-      return s;
+    case 'CARRY_OVER_TODOS':
+      return carryTodos(state, [action.month], nextMonthKey(action.month), action.makeId);
+    case 'AUTO_CARRY_TODOS': {
+      const past = Object.keys(state.monthNotes).filter((m) => m < action.currentMonth).sort();
+      return carryTodos(state, past, action.currentMonth, action.makeId);
     }
+    case 'SET_TODO_DONE':
+      return updateMonth(state, action.month, (n) => ({
+        ...n,
+        todos: n.todos.map((t) =>
+          t.id !== action.id ? t : { ...t, done: action.done, doneAt: action.done ? (t.done ? t.doneAt : action.today) : undefined },
+        ),
+      }));
     case 'SET_MONTH_TEXT':
       return updateMonth(state, action.month, (n) => ({ ...n, [action.field]: action.value }));
     case 'SET_YEAR_NOTE': {

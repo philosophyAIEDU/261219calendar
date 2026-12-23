@@ -37,8 +37,8 @@ interface UiContextValue {
   openDay: (d: DateStr) => void;
   closeDay: () => void;
 
-  dialog: 'search' | 'settings' | null;
-  openDialog: (d: 'search' | 'settings') => void;
+  dialog: 'search' | 'settings' | 'done' | null;
+  openDialog: (d: 'search' | 'settings' | 'done') => void;
   closeDialog: () => void;
 
   focusProjectId: string | null;
@@ -73,7 +73,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
 
   const [eventForm, setEventForm] = useState<EventFormState>(null);
   const [dayPopover, setDayPopover] = useState<DateStr | null>(null);
-  const [dialog, setDialog] = useState<'search' | 'settings' | null>(null);
+  const [dialog, setDialog] = useState<'search' | 'settings' | 'done' | null>(null);
   const [focusProjectId, setFocusProjectId] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(null);

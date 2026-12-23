@@ -1,4 +1,5 @@
 import type {
+  PrepItem,
   Category,
   Goal,
   Holiday,
@@ -61,6 +62,8 @@ export function isPlannerEvent(v: unknown): v is PlannerEvent {
 const isGoal = (v: unknown): v is Goal =>
   isObj(v) && isStr(v.id) && isStr(v.text) && isBool(v.done) && optStr(v.note);
 
+const isPrepItem = (p: unknown): p is PrepItem => isObj(p) && isStr(p.id) && isStr(p.text) && isBool(p.done);
+
 const isTodo = (v: unknown): v is Todo =>
   isObj(v) &&
   isStr(v.id) &&
@@ -71,7 +74,13 @@ const isTodo = (v: unknown): v is Todo =>
   optTime(v.endTime) &&
   (v.priority === 'high' || v.priority === 'normal' || v.priority === 'low') &&
   typeof v.order === 'number' &&
-  (v.carriedTo === undefined || (isStr(v.carriedTo) && isMonthKey(v.carriedTo)));
+  (v.carriedTo === undefined || (isStr(v.carriedTo) && isMonthKey(v.carriedTo))) &&
+  (v.carriedFrom === undefined || (isStr(v.carriedFrom) && isMonthKey(v.carriedFrom))) &&
+  (v.doneAt === undefined || isValidDateStr(v.doneAt)) &&
+  optStr(v.place) &&
+  optStr(v.plan) &&
+  optStr(v.memo) &&
+  (v.prep === undefined || isArrOf(v.prep, isPrepItem));
 
 const isMonthNote = (v: unknown): v is MonthNote =>
   isObj(v) &&

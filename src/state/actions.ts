@@ -46,6 +46,9 @@ export type PlannerAction =
   | { type: 'MOVE_TODO'; month: MonthKey; id: string; direction: -1 | 1 }
   | { type: 'REORDER_TODO'; month: MonthKey; fromId: string; toId: string }
   | { type: 'CARRY_OVER_TODOS'; month: MonthKey; makeId: () => string }
+  /** 지난 달들에 남은 미완료 할 일을 이번 달로 자동으로 가져온다 */
+  | { type: 'AUTO_CARRY_TODOS'; currentMonth: MonthKey; makeId: () => string }
+  | { type: 'SET_TODO_DONE'; month: MonthKey; id: string; done: boolean; today: DateStr }
   | { type: 'SET_MONTH_TEXT'; month: MonthKey; field: MonthTextField; value: string }
   | { type: 'SET_YEAR_NOTE'; year: string; patch: Partial<YearNote> }
   // 사용자 공휴일

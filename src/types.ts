@@ -58,7 +58,25 @@ export interface Todo {
   endTime?: string;
   priority: Priority;
   order: number;
+  /** 다음 달로 넘어간 원래 할 일에 붙는다(넘어간 달) */
   carriedTo?: MonthKey;
+  /** 지난달에서 넘어온 할 일이면 처음 적었던 달 */
+  carriedFrom?: MonthKey;
+  /** 완료 체크한 날 — "한 일 기록"에 쓰인다 */
+  doneAt?: DateStr;
+  /** 장소 */
+  place?: string;
+  /** 할 내용·진행 순서(수업이라면 커리큘럼) */
+  plan?: string;
+  /** 준비할 것 체크리스트 */
+  prep?: PrepItem[];
+  memo?: string;
+}
+
+export interface PrepItem {
+  id: string;
+  text: string;
+  done: boolean;
 }
 
 export interface MonthNote {

@@ -23,7 +23,12 @@ export function searchPlanner(data: PlannerData, query: string): SearchResult[] 
     }
   }
   for (const [month, note] of Object.entries(data.monthNotes)) {
-    for (const t of note.todos) if (has(t.text)) out.push({ kind: 'todo', title: t.text, detail: t.done ? '완료' : '할 일', month, date: t.dueDate });
+    for (const t of note.todos) {
+      if (t.carriedTo) continue; // 넘어간 원본 대신 넘어온 할 일을 보여 준다
+      if (has(t.text) || has(t.place) || has(t.plan) || has(t.memo) || t.prep?.some((p) => has(p.text))) {
+        out.push({ kind: 'todo', title: t.text, detail: [t.done ? '완료' : '할 일', t.place].filter(Boolean).join(' · '), month, date: t.dueDate ?? t.doneAt });
+      }
+    }
     for (const g of note.goals) if (has(g.text) || has(g.note)) out.push({ kind: 'goal', title: g.text, detail: g.note ?? '목표', month });
   }
   for (const p of data.projects) {

@@ -17,6 +17,8 @@ import { SearchDialog } from './features/search/SearchDialog';
 import { SettingsDialog } from './features/settings/SettingsDialog';
 import { ProjectsView } from './features/projects/ProjectsView';
 import { VideosView } from './features/videos/VideosView';
+import { DoneLogDialog } from './features/sidePanel/DoneLogDialog';
+import { useAutoCarryTodos } from './features/sidePanel/useAutoCarryTodos';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useMediaQuery } from './hooks/useMediaQuery';
 import { useApplyTheme } from './hooks/useTheme';
@@ -39,6 +41,7 @@ function Shell() {
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const [mobileTab, setMobileTab] = useState<'calendar' | 'notes'>('calendar');
   const month = toMonthKey(ui.cursor);
+  useAutoCarryTodos();
 
   useKeyboardShortcuts({
     ArrowLeft: () => (ui.view === 'month' || ui.view === 'year') && ui.goPrev(),
@@ -141,6 +144,7 @@ function Overlays() {
       {ui.dayPopover && <DayPopover date={ui.dayPopover} />}
       {ui.dialog === 'search' && <SearchDialog />}
       {ui.dialog === 'settings' && <SettingsDialog />}
+      {ui.dialog === 'done' && <DoneLogDialog />}
       {ui.confirmRequest && (
         <ConfirmDialog
           title={ui.confirmRequest.title}
